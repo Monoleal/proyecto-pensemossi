@@ -1,5 +1,5 @@
 import type { FormularioDef } from '../types/formulario';
-import type { EstadoTicket, Perfil, Ticket, TicketEvento, TipoTicket } from '../types/ticket';
+import type { Adjunto, EstadoTicket, Perfil, Ticket, TicketEvento, TipoTicket } from '../types/ticket';
 import { peticion } from './cliente';
 
 export const obtenerYo = () => peticion<Perfil>('/yo');
@@ -9,7 +9,7 @@ export const listarMios = () => peticion<Ticket[]>('/tickets/mios');
 export const listarTodos = (estado?: EstadoTicket) =>
   peticion<Ticket[]>(estado ? `/tickets?estado=${estado}` : '/tickets');
 export const obtenerDetalle = (id: number) =>
-  peticion<{ ticket: Ticket; eventos: TicketEvento[] }>(`/tickets/${id}`);
+  peticion<{ ticket: Ticket; eventos: TicketEvento[]; adjuntos: Adjunto[] }>(`/tickets/${id}`);
 
 export const listarFormularios = () => peticion<FormularioDef[]>('/formularios');
 export const crearTicket = (tipo: TipoTicket, valores: Record<string, string>) =>
@@ -23,4 +23,12 @@ export const agregarPaso = (id: number, detalle: string) =>
   peticion<{ ok: boolean }>(`/tickets/${id}/pasos`, {
     method: 'POST',
     body: JSON.stringify({ detalle }),
+  });
+
+// La imagen se envía tal cual (binario); el nombre original va codificado en una cabecera
+export const subirAdjunto = (ticketId: number, archivo: File) =>
+  peticion<Adjunto>(`/tickets/${ticketId}/adjuntos`, {
+    method: 'POST',
+    headers: { 'Content-Type': archivo.type, 'x-nombre-archivo': encodeURIComponent(archivo.name) },
+    body: archivo,
   });

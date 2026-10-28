@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { listarFormularios, obtenerDetalle } from '../api/tickets';
 import AccionesTicket from '../components/AccionesTicket';
+import GaleriaAdjuntos from '../components/GaleriaAdjuntos';
 import InsigniaEstado from '../components/InsigniaEstado';
 import InsigniaUrgencia from '../components/InsigniaUrgencia';
 import LineaTiempo from '../components/LineaTiempo';
 import { useSesion } from '../context/SesionContext';
 import type { FormularioDef } from '../types/formulario';
-import type { Ticket, TicketEvento } from '../types/ticket';
+import type { Adjunto, Ticket, TicketEvento } from '../types/ticket';
 import { ETIQUETA_TIPO, formatoFecha, mensajeDe, nombreDe, numeroTicket } from '../utils/formato';
 
 export default function DetalleTicket() {
@@ -15,8 +16,14 @@ export default function DetalleTicket() {
   const numero = Number(id);
   const navigate = useNavigate();
   const { usuario } = useSesion();
+  // Avisos que deja la pantalla anterior (p. ej. imágenes que no se pudieron subir)
+  const avisos = (useLocation().state as { avisos?: string[] } | null)?.avisos ?? [];
 
-  const [detalle, setDetalle] = useState<{ ticket: Ticket; eventos: TicketEvento[] } | null>(null);
+  const [detalle, setDetalle] = useState<{
+    ticket: Ticket;
+    eventos: TicketEvento[];
+    adjuntos: Adjunto[];
+  } | null>(null);
   const [formularios, setFormularios] = useState<FormularioDef[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -59,7 +66,10 @@ export default function DetalleTicket() {
     );
   }
 
-  const { ticket, eventos } = detalle;
+  const { ticket, eventos, adjuntos } = detalle;
+  const puedeAdjuntar =
+    ticket.estado !== 'finalizado' &&
+    (usuario.rol === 'administracion' || ticket.solicitante_id === usuario.id);
   const campos = formularios.find((f) => f.tipo === ticket.tipo)?.campos ?? [];
   const etiquetaDe = (clave: string) => campos.find((c) => c.clave === clave)?.etiqueta ?? clave;
 
@@ -76,6 +86,18 @@ export default function DetalleTicket() {
       </header>
 
       <h1>{ticket.titulo}</h1>
+
+      {avisos.length > 0 && (
+        <div className="advertencia">
+          <strong>El ticket se creó, pero no se pudieron subir algunas imágenes:</strong>
+          <ul>
+            {avisos.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+          Puedes agregarlas de nuevo más abajo.
+        </div>
+      )}
 
       <dl className="detalle__datos">
         <dt>Tipo</dt>
@@ -102,6 +124,13 @@ export default function DetalleTicket() {
 
       <h2>Descripción</h2>
       <p className="detalle__descripcion">{ticket.descripcion}</p>
+
+      <GaleriaAdjuntos
+        ticketId={ticket.id}
+        adjuntos={adjuntos}
+        puedeAgregar={puedeAdjuntar}
+        onActualizado={recargar}
+      />
 
       <AccionesTicket ticket={ticket} usuario={usuario} onActualizado={recargar} />
 

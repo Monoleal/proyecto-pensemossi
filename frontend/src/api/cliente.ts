@@ -37,7 +37,8 @@ export class ErrorApi extends Error {
 // Única función que habla con el backend. <T> es el tipo que esperamos recibir.
 export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const headers = new Headers(opciones.headers);
-  if (opciones.body) headers.set('Content-Type', 'application/json');
+  // Si el cuerpo es texto, es JSON. Si es un archivo, el llamador fija su Content-Type.
+  if (typeof opciones.body === 'string') headers.set('Content-Type', 'application/json');
   const id = obtenerUsuarioId();
   if (id) headers.set('x-usuario-id', id);
 

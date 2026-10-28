@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ErrorApi } from '../api/cliente';
-import { crearTicket } from '../api/tickets';
+import { crearTicket, subirAdjunto } from '../api/tickets';
 import { useSesion } from '../context/SesionContext';
 import type { FormularioDef } from '../types/formulario';
 import { mensajeDe } from '../utils/formato';
 import CampoFormulario from './CampoFormulario';
+import SelectorImagenes from './SelectorImagenes';
 
 export default function FormularioTicket({ formulario }: { formulario: FormularioDef }) {
   const { usuario } = useSesion();
@@ -20,6 +21,7 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
   );
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [errorGeneral, setErrorGeneral] = useState('');
+  const [archivos, setArchivos] = useState<File[]>([]);
   const [enviando, setEnviando] = useState(false);
 
   function cambiar(clave: string, valor: string) {
@@ -43,8 +45,19 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
 
     setEnviando(true);
     try {
-      await crearTicket(formulario.tipo, valores);
-      navigate('/mis-tickets');
+      const ticket = await crearTicket(formulario.tipo, valores);
+
+      // El ticket ya existe: subimos las imágenes una por una. Si alguna falla no repetimos
+      // el ticket; avisamos en su pantalla de detalle para que pueda adjuntarla de nuevo.
+      const fallos: string[] = [];
+      for (const a of archivos) {
+        try {
+          await subirAdjunto(ticket.id, a);
+        } catch (errorSubida) {
+          fallos.push(`${a.name}: ${mensajeDe(errorSubida)}`);
+        }
+      }
+      navigate(`/tickets/${ticket.id}`, { state: fallos.length ? { avisos: fallos } : undefined });
     } catch (err) {
       if (err instanceof ErrorApi && err.detalles.length > 0) {
         setErrores(Object.fromEntries(err.detalles.map((d) => [d.campo, d.mensaje])));
@@ -73,9 +86,11 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
         />
       ))}
 
+      <SelectorImagenes archivos={archivos} onCambio={setArchivos} deshabilitado={enviando} />
+
       {errorGeneral && <p className="error">{errorGeneral}</p>}
       <button type="submit" disabled={enviando}>
-        {enviando ? 'Enviando...' : 'Crear ticket'}
+        {enviando ? (archivos.length ? 'Enviando ticket e imágenes...' : 'Enviando...') : 'Crear ticket'}
       </button>
     </form>
   );

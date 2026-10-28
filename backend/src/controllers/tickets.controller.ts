@@ -6,8 +6,10 @@ import {
   idTicketSchema,
   nuevoPasoSchema,
 } from '../schemas/ticket.schema.js';
+import * as adjuntos from '../services/adjuntos.service.js';
 import * as tickets from '../services/tickets.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { AppError } from '../utils/errores.js';
 
 export const crear = asyncHandler(async (req, res) => {
   const { tipo, valores } = crearTicketSchema.parse(req.body);
@@ -25,7 +27,9 @@ export const listarTodos = asyncHandler(async (req, res) => {
 
 export const detalle = asyncHandler(async (req, res) => {
   const { id } = idTicketSchema.parse(req.params);
-  res.json(await tickets.obtenerDetalle(usuarioDe(req), id));
+  const usuario = usuarioDe(req);
+  const detalle = await tickets.obtenerDetalle(usuario, id); // valida que pueda verlo
+  res.json({ ...detalle, adjuntos: await adjuntos.listarAdjuntos(id) });
 });
 
 export const asignar = asyncHandler(async (req, res) => {
@@ -44,4 +48,22 @@ export const agregarPaso = asyncHandler(async (req, res) => {
   const { detalle } = nuevoPasoSchema.parse(req.body);
   await tickets.agregarPaso(usuarioDe(req), id, detalle);
   res.status(201).json({ ok: true });
+});
+
+// El nombre original viaja en una cabecera (codificado); lo decodificamos con cuidado
+function nombreArchivo(cabecera: string | undefined): string {
+  try {
+    return decodeURIComponent(cabecera ?? '').trim().slice(0, 120) || 'imagen';
+  } catch {
+    return 'imagen';
+  }
+}
+
+export const subirAdjunto = asyncHandler(async (req, res) => {
+  const { id } = idTicketSchema.parse(req.params);
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    throw new AppError(415, 'Envía una imagen PNG, JPG, WEBP o GIF');
+  }
+  const nombre = nombreArchivo(req.header('x-nombre-archivo'));
+  res.status(201).json(await adjuntos.subirAdjunto(usuarioDe(req), id, req.body, nombre));
 });

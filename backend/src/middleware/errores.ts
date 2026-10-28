@@ -15,6 +15,16 @@ export const manejadorErrores: ErrorRequestHandler = (err, _req, res, _next) => 
     });
     return;
   }
+  // Errores del lector de cuerpos de Express (body-parser)
+  const tipo = (err as { type?: string } | null)?.type;
+  if (tipo === 'entity.too.large') {
+    res.status(413).json({ error: 'El archivo supera el tamaño máximo (5 MB)' });
+    return;
+  }
+  if (tipo === 'entity.parse.failed') {
+    res.status(400).json({ error: 'El cuerpo de la petición no es un JSON válido' });
+    return;
+  }
   if (err instanceof AppError) {
     res.status(err.status).json({ error: err.message });
     return;

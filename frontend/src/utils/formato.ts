@@ -27,6 +27,7 @@ export const ETIQUETA_EVENTO: Record<TipoEvento, string> = {
   asignacion: 'Asignación',
   paso: 'Paso realizado',
   comentario: 'Comentario',
+  adjunto: 'Imagen adjunta',
 };
 
 export const nombreDe = (p?: { nombre: string | null; correo: string } | null): string =>

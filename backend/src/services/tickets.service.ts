@@ -25,7 +25,7 @@ function nombreDe(u: UsuarioActual): string {
   return u.nombre ?? u.correo;
 }
 
-async function registrarEvento(
+export async function registrarEvento(
   ticketId: number,
   autorId: string,
   tipo: TipoEvento,
@@ -85,17 +85,21 @@ export async function listarTodos(estado?: EstadoTicket): Promise<Ticket[]> {
   return data;
 }
 
+// Devuelve el ticket solo si el usuario puede verlo. Un solicitante únicamente ve
+// los suyos; respondemos 404 (no 403) para no revelar que el de otra persona existe.
+export async function obtenerTicketPara(usuario: UsuarioActual, id: number): Promise<Ticket> {
+  const ticket = await obtenerTicket(id);
+  if (usuario.rol !== 'administracion' && ticket.solicitante_id !== usuario.id) {
+    throw new AppError(404, 'Ticket no encontrado');
+  }
+  return ticket;
+}
+
 export async function obtenerDetalle(
   usuario: UsuarioActual,
   id: number
 ): Promise<{ ticket: Ticket; eventos: TicketEvento[] }> {
-  const ticket = await obtenerTicket(id);
-
-  // Un solicitante solo puede ver sus tickets. Respondemos 404 (no 403)
-  // para no revelar que el ticket de otra persona existe.
-  if (usuario.rol !== 'administracion' && ticket.solicitante_id !== usuario.id) {
-    throw new AppError(404, 'Ticket no encontrado');
-  }
+  const ticket = await obtenerTicketPara(usuario, id);
 
   const { data, error } = await db()
     .from('ticket_eventos')
