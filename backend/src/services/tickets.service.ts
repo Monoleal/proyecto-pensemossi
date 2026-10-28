@@ -1,0 +1,176 @@
+import { db } from '../config/supabase.js';
+import { AppError } from '../utils/errores.js';
+import type { CrearTicketInput } from '../schemas/ticket.schema.js';
+import type {
+  EstadoTicket,
+  Ticket,
+  TicketEvento,
+  TipoEvento,
+  UsuarioActual,
+} from '../types/ticket.js';
+
+// Trae el ticket junto con el nombre de quien lo pidió y de quien lo atiende.
+// "perfiles!solicitante_id" indica por cuál relación unir (hay dos hacia perfiles).
+const CAMPOS_TICKET =
+  '*, solicitante:perfiles!solicitante_id(nombre, correo), asignado:perfiles!asignado_a(nombre, correo)';
+
+// Cambios de estado permitidos: estado actual -> siguiente
+const TRANSICIONES: Partial<Record<EstadoTicket, EstadoTicket>> = {
+  asignado: 'en_proceso',
+  en_proceso: 'finalizado',
+};
+
+function nombreDe(u: UsuarioActual): string {
+  return u.nombre ?? u.correo;
+}
+
+async function registrarEvento(
+  ticketId: number,
+  autorId: string,
+  tipo: TipoEvento,
+  detalle: string
+): Promise<void> {
+  const { error } = await db()
+    .from('ticket_eventos')
+    .insert({ ticket_id: ticketId, autor_id: autorId, tipo, detalle });
+  if (error) throw new AppError(500, error.message);
+}
+
+async function obtenerTicket(id: number): Promise<Ticket> {
+  const { data, error } = await db()
+    .from('tickets')
+    .select(CAMPOS_TICKET)
+    .eq('id', id)
+    .maybeSingle<Ticket>();
+  if (error) throw new AppError(500, error.message);
+  if (!data) throw new AppError(404, 'Ticket no encontrado');
+  return data;
+}
+
+export async function crearTicket(usuario: UsuarioActual, input: CrearTicketInput): Promise<Ticket> {
+  const { data, error } = await db()
+    .from('tickets')
+    .insert({
+      tipo: input.tipo,
+      titulo: input.titulo,
+      descripcion: input.descripcion,
+      urgencia: input.tipo === 'tecnico' ? input.urgencia : null,
+      datos: input.datos,
+      solicitante_id: usuario.id,
+    })
+    .select(CAMPOS_TICKET)
+    .single<Ticket>();
+  if (error) throw new AppError(500, error.message);
+
+  await registrarEvento(data.id, usuario.id, 'creacion', 'Ticket creado');
+  return data;
+}
+
+export async function listarMios(usuario: UsuarioActual): Promise<Ticket[]> {
+  const { data, error } = await db()
+    .from('tickets')
+    .select(CAMPOS_TICKET)
+    .eq('solicitante_id', usuario.id)
+    .order('creado_en', { ascending: false })
+    .returns<Ticket[]>();
+  if (error) throw new AppError(500, error.message);
+  return data;
+}
+
+export async function listarTodos(estado?: EstadoTicket): Promise<Ticket[]> {
+  let consulta = db().from('tickets').select(CAMPOS_TICKET).order('creado_en', { ascending: false });
+  if (estado) consulta = consulta.eq('estado', estado);
+  const { data, error } = await consulta.returns<Ticket[]>();
+  if (error) throw new AppError(500, error.message);
+  return data;
+}
+
+export async function obtenerDetalle(
+  usuario: UsuarioActual,
+  id: number
+): Promise<{ ticket: Ticket; eventos: TicketEvento[] }> {
+  const ticket = await obtenerTicket(id);
+
+  // Un solicitante solo puede ver sus tickets. Respondemos 404 (no 403)
+  // para no revelar que el ticket de otra persona existe.
+  if (usuario.rol !== 'administracion' && ticket.solicitante_id !== usuario.id) {
+    throw new AppError(404, 'Ticket no encontrado');
+  }
+
+  const { data, error } = await db()
+    .from('ticket_eventos')
+    .select('*, autor:perfiles!autor_id(nombre, correo)')
+    .eq('ticket_id', id)
+    .order('creado_en', { ascending: true })
+    .returns<TicketEvento[]>();
+  if (error) throw new AppError(500, error.message);
+
+  return { ticket, eventos: data };
+}
+
+// "Aceptar" un ticket: pasa de creado -> asignado a quien lo acepta
+export async function asignarme(usuario: UsuarioActual, id: number): Promise<Ticket> {
+  // El filtro estado='creado' evita que dos administradores lo acepten a la vez
+  const { data, error } = await db()
+    .from('tickets')
+    .update({ estado: 'asignado', asignado_a: usuario.id })
+    .eq('id', id)
+    .eq('estado', 'creado')
+    .select(CAMPOS_TICKET)
+    .maybeSingle<Ticket>();
+  if (error) throw new AppError(500, error.message);
+  if (!data) throw new AppError(409, 'El ticket no existe o ya fue asignado');
+
+  await registrarEvento(id, usuario.id, 'asignacion', `Asignado a ${nombreDe(usuario)}`);
+  return data;
+}
+
+// Solo quien tiene asignado el ticket puede atenderlo
+function exigirResponsable(ticket: Ticket, usuario: UsuarioActual): void {
+  if (ticket.asignado_a !== usuario.id) {
+    throw new AppError(403, 'Solo quien tiene asignado el ticket puede modificarlo');
+  }
+}
+
+export async function cambiarEstado(
+  usuario: UsuarioActual,
+  id: number,
+  nuevo: EstadoTicket
+): Promise<Ticket> {
+  const ticket = await obtenerTicket(id);
+  exigirResponsable(ticket, usuario);
+
+  if (TRANSICIONES[ticket.estado] !== nuevo) {
+    throw new AppError(409, `No se puede pasar de "${ticket.estado}" a "${nuevo}"`);
+  }
+
+  const { data, error } = await db()
+    .from('tickets')
+    .update({
+      estado: nuevo,
+      finalizado_en: nuevo === 'finalizado' ? new Date().toISOString() : null,
+    })
+    .eq('id', id)
+    .eq('estado', ticket.estado)
+    .select(CAMPOS_TICKET)
+    .maybeSingle<Ticket>();
+  if (error) throw new AppError(500, error.message);
+  if (!data) throw new AppError(409, 'El ticket cambió mientras lo modificabas; recarga');
+
+  await registrarEvento(id, usuario.id, 'cambio_estado', `${ticket.estado} → ${nuevo}`);
+  return data;
+}
+
+export async function agregarPaso(
+  usuario: UsuarioActual,
+  id: number,
+  detalle: string
+): Promise<void> {
+  const ticket = await obtenerTicket(id);
+  exigirResponsable(ticket, usuario);
+
+  if (ticket.estado === 'finalizado') {
+    throw new AppError(409, 'El ticket ya está finalizado');
+  }
+  await registrarEvento(id, usuario.id, 'paso', detalle);
+}
