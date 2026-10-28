@@ -2,15 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ErrorApi } from '../api/cliente';
 import { crearTicket, obtenerSugerencias, subirAdjunto } from '../api/tickets';
+import { useNotificaciones } from '../context/NotificacionesContext';
 import { useSesion } from '../context/SesionContext';
 import type { FormularioDef } from '../types/formulario';
-import { mensajeDe } from '../utils/formato';
+import { mensajeDe, numeroTicket } from '../utils/formato';
 import CampoFormulario from './CampoFormulario';
 import SelectorImagenes from './SelectorImagenes';
 
 export default function FormularioTicket({ formulario }: { formulario: FormularioDef }) {
   const { usuario } = useSesion();
   const navigate = useNavigate();
+  const { notificar } = useNotificaciones();
   const nombre = usuario?.nombre ?? usuario?.correo ?? '';
 
   // Un valor por cada campo; algunos arrancan con el nombre de quien crea el ticket
@@ -71,6 +73,7 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
           fallos.push(`${a.name}: ${mensajeDe(errorSubida)}`);
         }
       }
+      notificar(`Ticket ${numeroTicket(ticket.id)} creado con éxito`);
       navigate(`/tickets/${ticket.id}`, { state: fallos.length ? { avisos: fallos } : undefined });
     } catch (err) {
       if (err instanceof ErrorApi && err.detalles.length > 0) {

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { NotificacionesProvider } from './context/NotificacionesContext';
 import { SesionProvider } from './context/SesionContext';
 import './styles.css';
 
@@ -12,7 +13,9 @@ ReactDOM.createRoot(raiz).render(
   <React.StrictMode>
     <BrowserRouter>
       <SesionProvider>
-        <App />
+        <NotificacionesProvider>
+          <App />
+        </NotificacionesProvider>
       </SesionProvider>
     </BrowserRouter>
   </React.StrictMode>
