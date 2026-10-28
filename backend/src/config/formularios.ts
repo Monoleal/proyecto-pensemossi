@@ -18,6 +18,8 @@ export interface CampoDef {
   maxLongitud?: number;
   opciones?: { valor: string; etiqueta: string }[]; // solo para 'seleccion'
   valorPorDefecto?: 'nombre_usuario'; // rellena el campo con el nombre de quien crea el ticket
+  // Sugiere los valores que esta misma persona ya usó antes en este campo (solo campos de 'datos')
+  sugerencias?: boolean;
   // A dónde va el valor: 'datos' (por defecto) o a una columna propia de la tabla tickets
   destino?: 'datos' | 'descripcion' | 'urgencia';
 }
@@ -37,8 +39,8 @@ export const FORMULARIOS: FormularioDef[] = [
     nombre: 'Administrativo',
     descripcion: 'Creación o actualización de usuarios, ODS, contratos, etc.',
     campos: [
-      { clave: 'ods', etiqueta: 'ODS', tipo: 'texto', maxLongitud: 100 },
-      { clave: 'cw', etiqueta: 'CW', tipo: 'texto', maxLongitud: 100 },
+      { clave: 'ods', etiqueta: 'ODS', tipo: 'texto', maxLongitud: 100, sugerencias: true },
+      { clave: 'cw', etiqueta: 'CW', tipo: 'texto', maxLongitud: 100, sugerencias: true },
       { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'textoLargo', destino: 'descripcion' },
     ],
     titulo: (v) => `ODS ${v.ods} · CW ${v.cw}`,

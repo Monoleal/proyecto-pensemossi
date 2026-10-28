@@ -32,3 +32,7 @@ export const subirAdjunto = (ticketId: number, archivo: File) =>
     headers: { 'Content-Type': archivo.type, 'x-nombre-archivo': encodeURIComponent(archivo.name) },
     body: archivo,
   });
+
+// Valores que el usuario ya usó antes: { ods: ['1123542', ...], cw: [...] }
+export const obtenerSugerencias = (tipo: TipoTicket) =>
+  peticion<Record<string, string[]>>(`/formularios/${tipo}/sugerencias`);

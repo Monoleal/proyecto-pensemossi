@@ -10,6 +10,7 @@ export interface CampoDef {
   maxLongitud?: number;
   opciones?: { valor: string; etiqueta: string }[];
   valorPorDefecto?: 'nombre_usuario';
+  sugerencias?: boolean;
   destino?: 'datos' | 'descripcion' | 'urgencia';
 }
 

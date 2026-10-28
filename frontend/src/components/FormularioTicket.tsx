@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ErrorApi } from '../api/cliente';
-import { crearTicket, subirAdjunto } from '../api/tickets';
+import { crearTicket, obtenerSugerencias, subirAdjunto } from '../api/tickets';
 import { useSesion } from '../context/SesionContext';
 import type { FormularioDef } from '../types/formulario';
 import { mensajeDe } from '../utils/formato';
@@ -22,7 +22,21 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [errorGeneral, setErrorGeneral] = useState('');
   const [archivos, setArchivos] = useState<File[]>([]);
+  const [sugerencias, setSugerencias] = useState<Record<string, string[]>>({});
   const [enviando, setEnviando] = useState(false);
+
+  // Si algún campo pide sugerencias, las traemos al abrir el formulario.
+  // Son una ayuda opcional: si falla la consulta, el formulario funciona igual.
+  useEffect(() => {
+    if (!formulario.campos.some((c) => c.sugerencias)) return;
+    let activo = true;
+    obtenerSugerencias(formulario.tipo)
+      .then((d) => activo && setSugerencias(d))
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, [formulario]);
 
   function cambiar(clave: string, valor: string) {
     setValores((v) => ({ ...v, [clave]: valor }));
@@ -79,6 +93,7 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
         <CampoFormulario
           key={c.clave}
           campo={c}
+          sugerencias={sugerencias[c.clave]}
           valor={valores[c.clave] ?? ''}
           error={errores[c.clave]}
           deshabilitado={enviando}

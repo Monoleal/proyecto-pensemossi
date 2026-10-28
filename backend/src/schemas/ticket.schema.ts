@@ -22,3 +22,5 @@ export const nuevoPasoSchema = z.object({
 });
 
 export const usuarioIdSchema = z.string().uuid('El id de usuario no es válido');
+
+export const tipoTicketSchema = z.object({ tipo: z.enum(['administrativo', 'tecnico']) });
