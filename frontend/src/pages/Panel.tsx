@@ -1,19 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { asignarTicket, listarTodos } from '../api/tickets';
 import FiltrosPanel from '../components/FiltrosPanel';
 import TarjetaTicket from '../components/TarjetaTicket';
 import { useSesion } from '../context/SesionContext';
+import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
 import type { EstadoTicket, Ticket } from '../types/ticket';
 import { coincide } from '../utils/busqueda';
 import { ETIQUETA_ESTADO, mensajeDe } from '../utils/formato';
 
 const ESTADOS: EstadoTicket[] = ['creado', 'asignado', 'en_proceso', 'finalizado'];
-
-// Si el valor que viene de la URL no es uno de los permitidos, usamos el de por defecto
-function valido(crudo: string | null, permitidos: string[], porDefecto: string): string {
-  return crudo !== null && permitidos.includes(crudo) ? crudo : porDefecto;
-}
 
 export default function Panel() {
   const { usuario } = useSesion();
@@ -22,46 +17,12 @@ export default function Panel() {
   const [ocupado, setOcupado] = useState<number | null>(null); // ticket que se está aceptando
   const [error, setError] = useState('');
 
-  // Los filtros viven en la URL (?q=...&tipo=...). Así, al abrir un ticket y volver,
-  // el panel queda exactamente como estaba, y se puede compartir un enlace filtrado.
-  const [params, setParams] = useSearchParams();
-  const consulta = params.get('q') ?? '';
+  // Los filtros viven en la URL (ver hooks/useFiltrosUrl.ts)
+  const { params, consulta, texto, escribirTexto, cambiar: cambiarParam, limpiar } = useFiltrosUrl();
   const estado = valido(params.get('estado'), ['todos', ...ESTADOS], 'creado'); // arranca en lo pendiente
   const tipo = valido(params.get('tipo'), ['todos', 'administrativo', 'tecnico'], 'todos');
   const urgencia = valido(params.get('urgencia'), ['todas', 'alta', 'media', 'baja'], 'todas');
   const asignado = valido(params.get('asignado'), ['todos', 'mios', 'sin_asignar'], 'todos');
-
-  // El cuadro de búsqueda tiene su propio estado para que escribir sea fluido
-  const [texto, setTexto] = useState(consulta);
-  useEffect(() => setTexto(consulta), [consulta]); // por si cambia con "atrás" del navegador
-
-  function cambiarParam(clave: string, valor: string, porDefecto: string) {
-    setParams(
-      (previos) => {
-        const nuevos = new URLSearchParams(previos);
-        if (!valor || valor === porDefecto) nuevos.delete(clave); // la URL solo guarda lo distinto
-        else nuevos.set(clave, valor);
-        return nuevos;
-      },
-      { replace: true }
-    );
-  }
-
-  function escribirBusqueda(valor: string) {
-    setTexto(valor);
-    cambiarParam('q', valor.trim(), '');
-  }
-
-  function limpiarFiltros() {
-    setParams(
-      (previos) => {
-        const nuevos = new URLSearchParams(previos);
-        ['q', 'tipo', 'urgencia', 'asignado'].forEach((c) => nuevos.delete(c));
-        return nuevos;
-      },
-      { replace: true }
-    );
-  }
 
   async function cargar() {
     try {
@@ -137,11 +98,11 @@ export default function Panel() {
         urgencia={urgencia}
         asignado={asignado}
         hayFiltros={hayFiltros}
-        onTexto={escribirBusqueda}
+        onTexto={escribirTexto}
         onCambio={(clave, valor) =>
           cambiarParam(clave, valor, clave === 'urgencia' ? 'todas' : 'todos')
         }
-        onLimpiar={limpiarFiltros}
+        onLimpiar={() => limpiar(['q', 'tipo', 'urgencia', 'asignado'])}
       />
 
       <div className="contadores">
