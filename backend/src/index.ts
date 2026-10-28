@@ -4,7 +4,7 @@ import healthRouter from './routes/health.js';
 import tareasRouter from './routes/tareas.js';
 
 const app = express();
-const port = process.env.PORT || 3001;
+const port = Number(process.env.PORT) || 3001;
 
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 app.use(express.json());
