@@ -24,3 +24,7 @@ export const nuevoPasoSchema = z.object({
 export const usuarioIdSchema = z.string().uuid('El id de usuario no es válido');
 
 export const tipoTicketSchema = z.object({ tipo: z.enum(['administrativo', 'tecnico']) });
+
+export const nuevoComentarioSchema = z.object({
+  texto: z.string().trim().min(1, 'Escribe un comentario').max(2000, 'Máximo 2000 caracteres'),
+});

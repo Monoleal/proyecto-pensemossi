@@ -4,6 +4,7 @@ import {
   crearTicketSchema,
   filtroListaSchema,
   idTicketSchema,
+  nuevoComentarioSchema,
   nuevoPasoSchema,
 } from '../schemas/ticket.schema.js';
 import * as adjuntos from '../services/adjuntos.service.js';
@@ -66,4 +67,11 @@ export const subirAdjunto = asyncHandler(async (req, res) => {
   }
   const nombre = nombreArchivo(req.header('x-nombre-archivo'));
   res.status(201).json(await adjuntos.subirAdjunto(usuarioDe(req), id, req.body, nombre));
+});
+
+export const agregarComentario = asyncHandler(async (req, res) => {
+  const { id } = idTicketSchema.parse(req.params);
+  const { texto } = nuevoComentarioSchema.parse(req.body);
+  await tickets.agregarComentario(usuarioDe(req), id, texto);
+  res.status(201).json({ ok: true });
 });

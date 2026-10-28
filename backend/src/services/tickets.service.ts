@@ -178,3 +178,17 @@ export async function agregarPaso(
   }
   await registrarEvento(id, usuario.id, 'paso', detalle);
 }
+
+// Comentarios: los puede escribir quien puede ver el ticket (su solicitante o cualquier
+// administrador), mientras no esté finalizado. Quedan en el historial como un evento más.
+export async function agregarComentario(
+  usuario: UsuarioActual,
+  id: number,
+  texto: string
+): Promise<void> {
+  const ticket = await obtenerTicketPara(usuario, id);
+  if (ticket.estado === 'finalizado') {
+    throw new AppError(409, 'El ticket ya está finalizado');
+  }
+  await registrarEvento(id, usuario.id, 'comentario', texto);
+}

@@ -36,3 +36,9 @@ export const subirAdjunto = (ticketId: number, archivo: File) =>
 // Valores que el usuario ya usó antes: { ods: ['1123542', ...], cw: [...] }
 export const obtenerSugerencias = (tipo: TipoTicket) =>
   peticion<Record<string, string[]>>(`/formularios/${tipo}/sugerencias`);
+
+export const agregarComentario = (id: number, texto: string) =>
+  peticion<{ ok: boolean }>(`/tickets/${id}/comentarios`, {
+    method: 'POST',
+    body: JSON.stringify({ texto }),
+  });

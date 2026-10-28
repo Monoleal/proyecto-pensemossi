@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { listarFormularios, obtenerDetalle } from '../api/tickets';
 import AccionesTicket from '../components/AccionesTicket';
+import FormularioComentario from '../components/FormularioComentario';
 import GaleriaAdjuntos from '../components/GaleriaAdjuntos';
 import InsigniaEstado from '../components/InsigniaEstado';
 import InsigniaUrgencia from '../components/InsigniaUrgencia';
@@ -67,7 +68,8 @@ export default function DetalleTicket() {
   }
 
   const { ticket, eventos, adjuntos } = detalle;
-  const puedeAdjuntar =
+  // Quien puede ver el ticket y no está cerrado puede adjuntar imágenes y comentar
+  const puedeParticipar =
     ticket.estado !== 'finalizado' &&
     (usuario.rol === 'administracion' || ticket.solicitante_id === usuario.id);
   const campos = formularios.find((f) => f.tipo === ticket.tipo)?.campos ?? [];
@@ -128,7 +130,7 @@ export default function DetalleTicket() {
       <GaleriaAdjuntos
         ticketId={ticket.id}
         adjuntos={adjuntos}
-        puedeAgregar={puedeAdjuntar}
+        puedeAgregar={puedeParticipar}
         onActualizado={recargar}
       />
 
@@ -136,6 +138,7 @@ export default function DetalleTicket() {
 
       <h2>Historial</h2>
       <LineaTiempo eventos={eventos} />
+      {puedeParticipar && <FormularioComentario ticketId={ticket.id} onEnviado={recargar} />}
     </section>
   );
 }

@@ -19,6 +19,7 @@ router.get('/:id', ctrl.detalle);
 router.post('/:id/asignar', soloAdmin, ctrl.asignar);
 router.patch('/:id/estado', soloAdmin, ctrl.cambiarEstado);
 router.post('/:id/pasos', soloAdmin, ctrl.agregarPaso);
+router.post('/:id/comentarios', ctrl.agregarComentario); // solicitante dueño o administración
 router.post('/:id/adjuntos', cuerpoImagen, ctrl.subirAdjunto);
 
 export default router;

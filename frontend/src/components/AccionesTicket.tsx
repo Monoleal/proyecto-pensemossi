@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { agregarPaso, asignarTicket, cambiarEstado } from '../api/tickets';
 import type { Perfil, Ticket } from '../types/ticket';
-import { mensajeDe, nombreDe } from '../utils/formato';
+import DialogoConfirmacion from './DialogoConfirmacion';
+import { mensajeDe, nombreDe, numeroTicket } from '../utils/formato';
 
 interface Props {
   ticket: Ticket;
@@ -14,6 +15,7 @@ export default function AccionesTicket({ ticket, usuario, onActualizado }: Props
   const [paso, setPaso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
+  const [confirmando, setConfirmando] = useState(false); // ¿se está pidiendo confirmar el cierre?
 
   if (usuario.rol !== 'administracion' || ticket.estado === 'finalizado') return null;
 
@@ -63,10 +65,23 @@ export default function AccionesTicket({ ticket, usuario, onActualizado }: Props
       )}
 
       {ticket.estado === 'en_proceso' && esMio && (
-        <button disabled={ocupado} onClick={() => ejecutar(() => cambiarEstado(ticket.id, 'finalizado'))}>
+        <button disabled={ocupado} onClick={() => setConfirmando(true)}>
           Finalizar ticket
         </button>
       )}
+
+      <DialogoConfirmacion
+        abierto={confirmando}
+        titulo={`¿Finalizar ${numeroTicket(ticket.id)}?`}
+        mensaje="Al finalizarlo el ticket queda cerrado: ya no se podrán agregar pasos, comentarios ni imágenes."
+        textoConfirmar="Sí, finalizar"
+        ocupado={ocupado}
+        onCancelar={() => setConfirmando(false)}
+        onConfirmar={async () => {
+          await ejecutar(() => cambiarEstado(ticket.id, 'finalizado'));
+          setConfirmando(false);
+        }}
+      />
 
       {esMio && (
         <form className="acciones__paso" onSubmit={enviarPaso}>

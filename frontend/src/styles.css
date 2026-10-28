@@ -201,7 +201,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .linea-tiempo__evento--cambio_estado::before { background: var(--finalizado); }
 .linea-tiempo__cabecera { display: flex; gap: 12px; align-items: baseline; }
 .linea-tiempo__cabecera small, .linea-tiempo__autor { color: var(--suave); }
-.linea-tiempo__evento p { margin: 2px 0; }
+.linea-tiempo__evento p { margin: 2px 0; white-space: pre-wrap; }
 
 /* Imágenes: selector con vistas previas */
 .previas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -242,3 +242,27 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 .resultados { margin: 0 0 12px; color: var(--suave); font-size: 0.85rem; }
 .enlace { background: none; color: var(--primario); padding: 0; text-decoration: underline; }
+
+/* Ventana de confirmación */
+.dialogo { padding: 0; border: none; border-radius: 12px; max-width: 440px; width: calc(100% - 32px); color: var(--texto); }
+.dialogo::backdrop { background: rgba(17, 24, 39, 0.55); }
+.dialogo__contenido { padding: 24px; display: grid; gap: 12px; }
+.dialogo__contenido h2 { margin: 0; font-size: 1.15rem; }
+.dialogo__contenido p { margin: 0; color: var(--suave); }
+.dialogo__botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* Comentarios en el historial */
+.linea-tiempo__evento--comentario::before { background: #7c3aed; }
+.linea-tiempo__evento--comentario p {
+  padding: 8px 12px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+/* Formulario de comentario nuevo */
+.comentario-nuevo { display: grid; gap: 6px; padding: 16px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+.comentario-nuevo label { font-weight: 600; font-size: 0.9rem; }
+.comentario-nuevo textarea { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; width: 100%; }
+.comentario-nuevo__pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
