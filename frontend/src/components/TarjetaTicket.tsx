@@ -16,14 +16,16 @@ export default function TarjetaTicket({ ticket: t, mostrarSolicitante, acciones 
   return (
     <li className="tarjeta">
       <div className="tarjeta__fila">
-        <span className="tarjeta__numero">{numeroTicket(t.id)}</span>
+        <Link to={`/tickets/${t.id}`} className="tarjeta__numero tarjeta__numero--enlace">
+          {numeroTicket(t.id)}
+        </Link>
         <div className="tarjeta__insignias">
           {t.urgencia && <InsigniaUrgencia urgencia={t.urgencia} />}
           <InsigniaEstado estado={t.estado} />
         </div>
       </div>
       <h2 className="tarjeta__titulo">
-        <Link to={`/tickets/${t.id}`}>{t.titulo}</Link>
+        {t.titulo}
       </h2>
       <p className="tarjeta__meta">
         {ETIQUETA_TIPO[t.tipo]} · {formatoFecha(t.creado_en)}

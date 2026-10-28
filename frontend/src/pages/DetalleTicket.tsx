@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { listarFormularios, obtenerDetalle } from '../api/tickets';
 import AccionesTicket from '../components/AccionesTicket';
+import AjusteUrgencia from '../components/AjusteUrgencia';
 import FormularioComentario from '../components/FormularioComentario';
 import GaleriaAdjuntos from '../components/GaleriaAdjuntos';
 import InsigniaEstado from '../components/InsigniaEstado';
@@ -136,6 +137,7 @@ export default function DetalleTicket() {
         onActualizado={recargar}
       />
 
+      <AjusteUrgencia ticket={ticket} usuario={usuario} onActualizado={recargar} />
       <AccionesTicket ticket={ticket} usuario={usuario} onActualizado={recargar} />
 
       <h2>Historial</h2>

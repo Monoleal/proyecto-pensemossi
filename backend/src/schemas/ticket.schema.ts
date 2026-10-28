@@ -17,6 +17,10 @@ export const cambiarEstadoSchema = z.object({
   estado: z.enum(['en_proceso', 'finalizado']),
 });
 
+export const cambiarUrgenciaSchema = z.object({
+  urgencia: z.enum(['baja', 'media', 'alta']),
+});
+
 export const nuevoPasoSchema = z.object({
   detalle: z.string().trim().min(2, 'Describe el paso').max(2000),
 });

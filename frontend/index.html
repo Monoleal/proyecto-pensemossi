@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tickets PSI</title>
+    <script>
+      // Fija el tema antes de pintar la página para evitar el parpadeo de claro a oscuro.
+      // (Misma lógica que context/TemaContext.tsx)
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('psi_tema'); } catch (e) {}
+        if (t !== 'claro' && t !== 'oscuro') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+        }
+        document.documentElement.setAttribute('data-tema', t);
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/icono-psi.png" />
   </head>
   <body>

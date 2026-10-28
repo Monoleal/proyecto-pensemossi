@@ -1,5 +1,5 @@
 import type { FormularioDef } from '../types/formulario';
-import type { Adjunto, EstadoTicket, Perfil, Ticket, TicketEvento, TipoTicket } from '../types/ticket';
+import type { Adjunto, EstadoTicket, Perfil, Ticket, TicketEvento, TipoTicket, Urgencia } from '../types/ticket';
 import { peticion } from './cliente';
 
 export const obtenerYo = () => peticion<Perfil>('/yo');
@@ -36,6 +36,9 @@ export const subirAdjunto = (ticketId: number, archivo: File) =>
 // Valores que el usuario ya usó antes: { ods: ['1123542', ...], cw: [...] }
 export const obtenerSugerencias = (tipo: TipoTicket) =>
   peticion<Record<string, string[]>>(`/formularios/${tipo}/sugerencias`);
+
+export const cambiarUrgencia = (id: number, urgencia: Urgencia) =>
+  peticion<Ticket>(`/tickets/${id}/urgencia`, { method: 'PATCH', body: JSON.stringify({ urgencia }) });
 
 export const agregarComentario = (id: number, texto: string) =>
   peticion<{ ok: boolean }>(`/tickets/${id}/comentarios`, {

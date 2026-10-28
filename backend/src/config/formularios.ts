@@ -56,10 +56,12 @@ export const FORMULARIOS: FormularioDef[] = [
         etiqueta: 'Urgencia',
         tipo: 'seleccion',
         destino: 'urgencia',
+        ayuda:
+          'Elige según el impacto real. El equipo de administración revisará la urgencia y puede ajustarla si es necesario.',
         opciones: [
-          { valor: 'baja', etiqueta: 'Baja' },
-          { valor: 'media', etiqueta: 'Media' },
-          { valor: 'alta', etiqueta: 'Alta' },
+          { valor: 'baja', etiqueta: 'Baja — puede esperar' },
+          { valor: 'media', etiqueta: 'Media — afecta mi trabajo, pero puedo continuar' },
+          { valor: 'alta', etiqueta: 'Alta — no puedo trabajar o afecta a varias personas' },
         ],
       },
       { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'textoLargo', destino: 'descripcion' },

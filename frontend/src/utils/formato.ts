@@ -28,6 +28,7 @@ export const ETIQUETA_EVENTO: Record<TipoEvento, string> = {
   paso: 'Paso realizado',
   comentario: 'Comentario',
   adjunto: 'Imagen adjunta',
+  cambio_urgencia: 'Cambio de urgencia',
 };
 
 export const nombreDe = (p?: { nombre: string | null; correo: string } | null): string =>

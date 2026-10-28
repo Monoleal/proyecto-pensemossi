@@ -7,6 +7,7 @@ import type {
   TicketEvento,
   TipoEvento,
   TipoTicket,
+  Urgencia,
   UsuarioActual,
 } from '../types/ticket.js';
 
@@ -20,6 +21,8 @@ const TRANSICIONES: Partial<Record<EstadoTicket, EstadoTicket>> = {
   asignado: 'en_proceso',
   en_proceso: 'finalizado',
 };
+
+const ETIQUETA_URGENCIA: Record<Urgencia, string> = { baja: 'Baja', media: 'Media', alta: 'Alta' };
 
 function nombreDe(u: UsuarioActual): string {
   return u.nombre ?? u.correo;
@@ -191,4 +194,40 @@ export async function agregarComentario(
     throw new AppError(409, 'El ticket ya está finalizado');
   }
   await registrarEvento(id, usuario.id, 'comentario', texto);
+}
+
+// La urgencia la propone quien crea el ticket, pero cualquier administrador puede corregirla
+// (incluso antes de aceptarlo: al triar no hay todavía un responsable). Queda en el historial.
+export async function cambiarUrgencia(
+  usuario: UsuarioActual,
+  id: number,
+  nueva: Urgencia
+): Promise<Ticket> {
+  const ticket = await obtenerTicket(id);
+  if (ticket.tipo !== 'tecnico' || !ticket.urgencia) {
+    throw new AppError(409, 'Solo los tickets técnicos tienen urgencia');
+  }
+  if (ticket.estado === 'finalizado') throw new AppError(409, 'El ticket ya está finalizado');
+  if (ticket.urgencia === nueva) {
+    throw new AppError(409, `El ticket ya tiene urgencia ${ETIQUETA_URGENCIA[nueva].toLowerCase()}`);
+  }
+
+  // El filtro por la urgencia anterior evita pisar un cambio que otro administrador acaba de hacer
+  const { data, error } = await db()
+    .from('tickets')
+    .update({ urgencia: nueva })
+    .eq('id', id)
+    .eq('urgencia', ticket.urgencia)
+    .select(CAMPOS_TICKET)
+    .maybeSingle<Ticket>();
+  if (error) throw new AppError(500, error.message);
+  if (!data) throw new AppError(409, 'La urgencia cambió mientras la modificabas; recarga');
+
+  await registrarEvento(
+    id,
+    usuario.id,
+    'cambio_urgencia',
+    `${ETIQUETA_URGENCIA[ticket.urgencia]} → ${ETIQUETA_URGENCIA[nueva]}`
+  );
+  return data;
 }

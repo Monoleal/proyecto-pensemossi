@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import BotonTema from './BotonTema';
+import Logo from './Logo';
 import { listarUsuariosDev } from '../api/tickets';
 import { useSesion } from '../context/SesionContext';
 import type { Perfil } from '../types/ticket';
@@ -29,7 +31,10 @@ export default function SelectorUsuarioDev() {
 
   return (
     <main className="login">
-      <img src="/logo-psi.png" alt="Pensemos SI · soluciones de industria" className="login__logo" />
+      <div className="login__tema">
+        <BotonTema />
+      </div>
+      <Logo alt="Pensemos SI · soluciones de industria" className="login__logo" />
       <h1>Tickets PSI</h1>
       <p className="aviso">Modo de pruebas: elige con qué usuario entrar.</p>
       {error && <p className="error">{error}</p>}

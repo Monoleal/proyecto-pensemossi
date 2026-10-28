@@ -1,6 +1,7 @@
 import { usuarioDe } from '../middleware/autenticacion.js';
 import {
   cambiarEstadoSchema,
+  cambiarUrgenciaSchema,
   crearTicketSchema,
   filtroListaSchema,
   idTicketSchema,
@@ -42,6 +43,12 @@ export const cambiarEstado = asyncHandler(async (req, res) => {
   const { id } = idTicketSchema.parse(req.params);
   const { estado } = cambiarEstadoSchema.parse(req.body);
   res.json(await tickets.cambiarEstado(usuarioDe(req), id, estado));
+});
+
+export const cambiarUrgencia = asyncHandler(async (req, res) => {
+  const { id } = idTicketSchema.parse(req.params);
+  const { urgencia } = cambiarUrgenciaSchema.parse(req.body);
+  res.json(await tickets.cambiarUrgencia(usuarioDe(req), id, urgencia));
 });
 
 export const agregarPaso = asyncHandler(async (req, res) => {
