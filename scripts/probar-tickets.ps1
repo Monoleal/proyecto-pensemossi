@@ -32,7 +32,6 @@ Paso "1. Solicitante crea un ticket tecnico"
 $ticket = Llamar "Post" "/tickets" $Sol @{
   tipo    = "tecnico"
   valores = @{
-    solicitante   = "Juan Perez"
     requerimiento = "Impresora sin respuesta"
     urgencia      = "alta"
     descripcion   = "La impresora del piso 2 no responde"
@@ -65,7 +64,6 @@ Paso "6. Ticket tecnico SIN urgencia (debe dar 400)"
 Llamar "Post" "/tickets" $Sol @{
   tipo    = "tecnico"
   valores = @{
-    solicitante   = "Juan Perez"
     requerimiento = "Sin urgencia"
     descripcion   = "Prueba de validacion"
   }

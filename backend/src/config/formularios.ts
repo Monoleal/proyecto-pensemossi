@@ -50,13 +50,6 @@ export const FORMULARIOS: FormularioDef[] = [
     nombre: 'Técnico',
     descripcion: 'Soporte y requerimientos técnicos.',
     campos: [
-      {
-        clave: 'solicitante',
-        etiqueta: 'Solicitante',
-        tipo: 'texto',
-        valorPorDefecto: 'nombre_usuario',
-        ayuda: 'Persona que necesita el soporte (puede ser otra distinta a ti).',
-      },
       { clave: 'requerimiento', etiqueta: 'Requerimiento', tipo: 'texto', maxLongitud: 150 },
       {
         clave: 'urgencia',

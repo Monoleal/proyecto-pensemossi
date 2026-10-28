@@ -116,7 +116,9 @@ export default function DetalleTicket() {
             <dd>{formatoFecha(ticket.finalizado_en)}</dd>
           </>
         )}
-        {Object.entries(ticket.datos).map(([clave, valor]) => (
+        {Object.entries(ticket.datos)
+          .filter(([clave]) => campos.some((c) => c.clave === clave)) // ignora campos que ya no existen en el formulario
+          .map(([clave, valor]) => (
           <div key={clave} className="detalle__dato-dinamico">
             <dt>{etiquetaDe(clave)}</dt>
             <dd>{String(valor)}</dd>
