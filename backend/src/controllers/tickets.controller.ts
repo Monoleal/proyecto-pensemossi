@@ -10,8 +10,8 @@ import * as tickets from '../services/tickets.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const crear = asyncHandler(async (req, res) => {
-  const input = crearTicketSchema.parse(req.body);
-  res.status(201).json(await tickets.crearTicket(usuarioDe(req), input));
+  const { tipo, valores } = crearTicketSchema.parse(req.body);
+  res.status(201).json(await tickets.crearTicket(usuarioDe(req), tipo, valores));
 });
 
 export const listarMios = asyncHandler(async (req, res) => {

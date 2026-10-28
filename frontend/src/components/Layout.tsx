@@ -11,7 +11,9 @@ export default function Layout() {
       <header className="cabecera">
         <strong className="cabecera__titulo">Tickets PSI</strong>
         <nav className="cabecera__nav">
+          {usuario.rol === 'administracion' && <NavLink to="/panel">Panel</NavLink>}
           <NavLink to="/mis-tickets">Mis tickets</NavLink>
+          <NavLink to="/nuevo-ticket">Nuevo ticket</NavLink>
         </nav>
         <div className="cabecera__usuario">
           <span>{usuario.nombre ?? usuario.correo}</span>

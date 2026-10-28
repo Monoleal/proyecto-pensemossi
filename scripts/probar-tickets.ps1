@@ -30,11 +30,13 @@ function Paso($texto) { Write-Host "`n=== $texto ===" -ForegroundColor Cyan }
 
 Paso "1. Solicitante crea un ticket tecnico"
 $ticket = Llamar "Post" "/tickets" $Sol @{
-  tipo        = "tecnico"
-  titulo      = "No imprime"
-  descripcion = "La impresora del piso 2 no responde"
-  urgencia    = "alta"
-  datos       = @{ tipo_solicitud = "hardware" }
+  tipo    = "tecnico"
+  valores = @{
+    solicitante   = "Juan Perez"
+    requerimiento = "Impresora sin respuesta"
+    urgencia      = "alta"
+    descripcion   = "La impresora del piso 2 no responde"
+  }
 }
 if (-not $ticket) { Write-Host "No se pudo crear el ticket. Se detiene la prueba." -ForegroundColor Red; exit 1 }
 $ticket | Format-List id, tipo, estado, titulo, urgencia
@@ -42,10 +44,12 @@ $id = $ticket.id
 
 Paso "2. Solicitante crea un ticket administrativo"
 Llamar "Post" "/tickets" $Sol @{
-  tipo        = "administrativo"
-  titulo      = "Crear usuario nuevo"
-  descripcion = "Ingreso de un ingeniero nuevo a la empresa"
-  datos       = @{ categoria = "creacion_usuario" }
+  tipo    = "administrativo"
+  valores = @{
+    ods         = "ODS-1001"
+    cw          = "CW-2002"
+    descripcion = "Crear usuario para un ingeniero nuevo"
+  }
 } | Format-List id, tipo, estado, titulo
 
 Paso "3. Solicitante ve SUS tickets"
@@ -59,10 +63,12 @@ Llamar "Get" "/tickets" $Sol | Out-Null
 
 Paso "6. Ticket tecnico SIN urgencia (debe dar 400)"
 Llamar "Post" "/tickets" $Sol @{
-  tipo        = "tecnico"
-  titulo      = "Sin urgencia"
-  descripcion = "Prueba de validacion"
-  datos       = @{ tipo_solicitud = "software" }
+  tipo    = "tecnico"
+  valores = @{
+    solicitante   = "Juan Perez"
+    requerimiento = "Sin urgencia"
+    descripcion   = "Prueba de validacion"
+  }
 } | Out-Null
 
 Paso "7. Admin acepta el ticket $id"

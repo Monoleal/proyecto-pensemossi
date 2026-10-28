@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import type { Ticket } from '../types/ticket';
+import { ETIQUETA_TIPO, formatoFecha, nombreDe, numeroTicket } from '../utils/formato';
+import InsigniaEstado from './InsigniaEstado';
+import InsigniaUrgencia from './InsigniaUrgencia';
+
+interface Props {
+  ticket: Ticket;
+  mostrarSolicitante?: boolean;
+  acciones?: ReactNode; // botones opcionales (cada pantalla decide cuáles)
+}
+
+// Tarjeta reutilizada por "Mis tickets" y por el panel de administración
+export default function TarjetaTicket({ ticket: t, mostrarSolicitante, acciones }: Props) {
+  return (
+    <li className="tarjeta">
+      <div className="tarjeta__fila">
+        <span className="tarjeta__numero">{numeroTicket(t.id)}</span>
+        <div className="tarjeta__insignias">
+          {t.urgencia && <InsigniaUrgencia urgencia={t.urgencia} />}
+          <InsigniaEstado estado={t.estado} />
+        </div>
+      </div>
+      <h2 className="tarjeta__titulo">
+        <Link to={`/tickets/${t.id}`}>{t.titulo}</Link>
+      </h2>
+      <p className="tarjeta__meta">
+        {ETIQUETA_TIPO[t.tipo]} · {formatoFecha(t.creado_en)}
+        {mostrarSolicitante && <> · Solicita: {nombreDe(t.solicitante)}</>}
+        {t.asignado && <> · Lo atiende: {nombreDe(t.asignado)}</>}
+      </p>
+      {acciones && <div className="tarjeta__acciones">{acciones}</div>}
+    </li>
+  );
+}

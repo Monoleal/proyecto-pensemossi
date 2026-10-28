@@ -1,4 +1,4 @@
-import type { EstadoTicket, TipoTicket } from '../types/ticket';
+import type { EstadoTicket, TipoEvento, TipoTicket, Urgencia } from '../types/ticket';
 
 // 7 -> "TCK-0007"
 export const numeroTicket = (id: number): string => `TCK-${String(id).padStart(4, '0')}`;
@@ -14,6 +14,23 @@ export const ETIQUETA_TIPO: Record<TipoTicket, string> = {
   administrativo: 'Administrativo',
   tecnico: 'Técnico',
 };
+
+export const ETIQUETA_URGENCIA: Record<Urgencia, string> = {
+  baja: 'Urgencia baja',
+  media: 'Urgencia media',
+  alta: 'Urgencia alta',
+};
+
+export const ETIQUETA_EVENTO: Record<TipoEvento, string> = {
+  creacion: 'Creación',
+  cambio_estado: 'Cambio de estado',
+  asignacion: 'Asignación',
+  paso: 'Paso realizado',
+  comentario: 'Comentario',
+};
+
+export const nombreDe = (p?: { nombre: string | null; correo: string } | null): string =>
+  p ? (p.nombre ?? p.correo) : '—';
 
 export const formatoFecha = (iso: string): string =>
   new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });

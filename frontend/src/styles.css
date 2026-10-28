@@ -92,3 +92,113 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .insignia--asignado { background: var(--asignado); }
 .insignia--en_proceso { background: var(--en_proceso); }
 .insignia--finalizado { background: var(--finalizado); }
+
+/* Selector de tipo de ticket */
+.selector-tipo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.selector-tipo__opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 2px solid var(--borde);
+}
+.selector-tipo__opcion small { color: var(--suave); }
+.selector-tipo__opcion.activa { border-color: var(--primario); }
+
+/* Formulario de ticket */
+.formulario-ticket {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+.formulario-ticket__autor { margin: 0; color: var(--suave); }
+
+.campo { display: grid; gap: 4px; }
+.campo label { font-weight: 600; font-size: 0.9rem; }
+.campo__req { color: var(--peligro); }
+.campo input, .campo select, .campo textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+}
+.campo [aria-invalid='true'] { border-color: var(--peligro); }
+.campo__ayuda { color: var(--suave); }
+.campo__error { color: var(--peligro); }
+
+/* Panel: contadores */
+.contadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.contador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 2px solid var(--borde);
+}
+.contador.activo { border-color: var(--primario); }
+.contador__numero { font-size: 1.5rem; font-weight: 700; }
+.contador__etiqueta { font-size: 0.75rem; color: var(--suave); text-transform: uppercase; }
+
+/* Tarjetas: extras */
+.tarjeta__insignias { display: flex; gap: 6px; }
+.tarjeta__titulo a { color: inherit; text-decoration: none; }
+.tarjeta__titulo a:hover { color: var(--primario); }
+.tarjeta__acciones { margin-top: 12px; }
+
+.insignia--urgencia-baja { background: #16a34a; }
+.insignia--urgencia-media { background: #d97706; }
+.insignia--urgencia-alta { background: #dc2626; }
+
+/* Detalle */
+.detalle { display: grid; gap: 12px; }
+.detalle h1 { margin: 0; }
+.detalle h2 { margin: 16px 0 0; font-size: 1.1rem; }
+.detalle > .btn-secundario { justify-self: start; }
+.detalle__cabecera { display: flex; justify-content: space-between; align-items: center; }
+.detalle__datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+.detalle__datos dt { color: var(--suave); }
+.detalle__datos dd { margin: 0; }
+.detalle__dato-dinamico { display: contents; }
+.detalle__descripcion { margin: 0; white-space: pre-wrap; }
+
+/* Acciones del administrador */
+.acciones { display: grid; gap: 12px; justify-items: start; padding: 16px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+.acciones h2 { margin: 0; }
+.acciones__paso { display: grid; gap: 6px; width: 100%; justify-items: start; }
+.acciones__paso textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }
+
+/* Historial */
+.linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--borde); display: grid; gap: 16px; }
+.linea-tiempo__evento { position: relative; }
+.linea-tiempo__evento::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primario);
+}
+.linea-tiempo__evento--paso::before { background: var(--en_proceso); }
+.linea-tiempo__evento--cambio_estado::before { background: var(--finalizado); }
+.linea-tiempo__cabecera { display: flex; gap: 12px; align-items: baseline; }
+.linea-tiempo__cabecera small, .linea-tiempo__autor { color: var(--suave); }
+.linea-tiempo__evento p { margin: 2px 0; }

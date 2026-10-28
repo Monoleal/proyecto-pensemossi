@@ -19,6 +19,21 @@ export function guardarUsuarioId(id: string | null): void {
   }
 }
 
+export interface DetalleError {
+  campo: string;
+  mensaje: string;
+}
+
+// Error del backend; "detalles" trae los errores por campo cuando la validación falla
+export class ErrorApi extends Error {
+  constructor(
+    mensaje: string,
+    public readonly detalles: DetalleError[] = []
+  ) {
+    super(mensaje);
+  }
+}
+
 // Única función que habla con el backend. <T> es el tipo que esperamos recibir.
 export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const headers = new Headers(opciones.headers);
@@ -29,7 +44,7 @@ export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Pro
   const r = await fetch(`/api${ruta}`, { ...opciones, headers });
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
-    throw new Error(d.error || `Error ${r.status}`);
+    throw new ErrorApi(d.error || `Error ${r.status}`, d.detalles ?? []);
   }
   return (r.status === 204 ? null : await r.json()) as T;
 }

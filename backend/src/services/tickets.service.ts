@@ -1,11 +1,12 @@
 import { db } from '../config/supabase.js';
 import { AppError } from '../utils/errores.js';
-import type { CrearTicketInput } from '../schemas/ticket.schema.js';
+import { procesarFormulario } from '../schemas/formulario.schema.js';
 import type {
   EstadoTicket,
   Ticket,
   TicketEvento,
   TipoEvento,
+  TipoTicket,
   UsuarioActual,
 } from '../types/ticket.js';
 
@@ -47,17 +48,16 @@ async function obtenerTicket(id: number): Promise<Ticket> {
   return data;
 }
 
-export async function crearTicket(usuario: UsuarioActual, input: CrearTicketInput): Promise<Ticket> {
+export async function crearTicket(
+  usuario: UsuarioActual,
+  tipo: TipoTicket,
+  valores: Record<string, unknown>
+): Promise<Ticket> {
+  const { titulo, descripcion, urgencia, datos } = procesarFormulario(tipo, valores);
+
   const { data, error } = await db()
     .from('tickets')
-    .insert({
-      tipo: input.tipo,
-      titulo: input.titulo,
-      descripcion: input.descripcion,
-      urgencia: input.tipo === 'tecnico' ? input.urgencia : null,
-      datos: input.datos,
-      solicitante_id: usuario.id,
-    })
+    .insert({ tipo, titulo, descripcion, urgencia, datos, solicitante_id: usuario.id })
     .select(CAMPOS_TICKET)
     .single<Ticket>();
   if (error) throw new AppError(500, error.message);

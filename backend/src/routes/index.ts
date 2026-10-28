@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { env } from '../config/env.js';
 import { autenticar, usuarioDe } from '../middleware/autenticacion.js';
 import devRouter from './dev.js';
+import formulariosRouter from './formularios.js';
 import healthRouter from './health.js';
 import ticketsRouter from './tickets.js';
 
@@ -9,6 +10,7 @@ const router = Router();
 
 router.use('/health', healthRouter);
 router.use('/tickets', ticketsRouter);
+router.use('/formularios', formulariosRouter);
 
 // Quién soy (útil para que el frontend sepa nombre y rol)
 router.get('/yo', autenticar, (req, res) => {

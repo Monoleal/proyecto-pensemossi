@@ -1,0 +1,74 @@
+import type { TipoTicket } from '../types/ticket.js';
+
+// =====================================================================
+//  DEFINICIÓN DE LOS FORMULARIOS  ← único lugar que hay que tocar para
+//  agregar, quitar o cambiar campos. El backend valida con estas
+//  definiciones y el frontend dibuja el formulario a partir de ellas.
+//  No se necesita cambiar la base de datos (los campos van en "datos").
+// =====================================================================
+
+export type TipoCampo = 'texto' | 'textoLargo' | 'seleccion';
+
+export interface CampoDef {
+  clave: string; // nombre interno (se guarda así en la base de datos)
+  etiqueta: string; // lo que ve el usuario
+  tipo: TipoCampo;
+  obligatorio?: boolean; // por defecto: true
+  ayuda?: string; // texto pequeño bajo el campo
+  maxLongitud?: number;
+  opciones?: { valor: string; etiqueta: string }[]; // solo para 'seleccion'
+  valorPorDefecto?: 'nombre_usuario'; // rellena el campo con el nombre de quien crea el ticket
+  // A dónde va el valor: 'datos' (por defecto) o a una columna propia de la tabla tickets
+  destino?: 'datos' | 'descripcion' | 'urgencia';
+}
+
+export interface FormularioDef {
+  tipo: TipoTicket;
+  nombre: string;
+  descripcion: string;
+  campos: CampoDef[];
+  // El ticket necesita un título para las listas; se arma con los valores del formulario
+  titulo: (valores: Record<string, string>) => string;
+}
+
+export const FORMULARIOS: FormularioDef[] = [
+  {
+    tipo: 'administrativo',
+    nombre: 'Administrativo',
+    descripcion: 'Creación o actualización de usuarios, ODS, contratos, etc.',
+    campos: [
+      { clave: 'ods', etiqueta: 'ODS', tipo: 'texto', maxLongitud: 100 },
+      { clave: 'cw', etiqueta: 'CW', tipo: 'texto', maxLongitud: 100 },
+      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'textoLargo', destino: 'descripcion' },
+    ],
+    titulo: (v) => `ODS ${v.ods} · CW ${v.cw}`,
+  },
+  {
+    tipo: 'tecnico',
+    nombre: 'Técnico',
+    descripcion: 'Soporte y requerimientos técnicos.',
+    campos: [
+      {
+        clave: 'solicitante',
+        etiqueta: 'Solicitante',
+        tipo: 'texto',
+        valorPorDefecto: 'nombre_usuario',
+        ayuda: 'Persona que necesita el soporte (puede ser otra distinta a ti).',
+      },
+      { clave: 'requerimiento', etiqueta: 'Requerimiento', tipo: 'texto', maxLongitud: 150 },
+      {
+        clave: 'urgencia',
+        etiqueta: 'Urgencia',
+        tipo: 'seleccion',
+        destino: 'urgencia',
+        opciones: [
+          { valor: 'baja', etiqueta: 'Baja' },
+          { valor: 'media', etiqueta: 'Media' },
+          { valor: 'alta', etiqueta: 'Alta' },
+        ],
+      },
+      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'textoLargo', destino: 'descripcion' },
+    ],
+    titulo: (v) => v.requerimiento,
+  },
+];

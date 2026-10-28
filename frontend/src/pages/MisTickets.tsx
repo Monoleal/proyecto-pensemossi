@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { listarMios } from '../api/tickets';
-import InsigniaEstado from '../components/InsigniaEstado';
+import TarjetaTicket from '../components/TarjetaTicket';
 import type { Ticket } from '../types/ticket';
-import { ETIQUETA_TIPO, formatoFecha, mensajeDe, numeroTicket } from '../utils/formato';
+import { mensajeDe } from '../utils/formato';
 
 export default function MisTickets() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -31,17 +31,7 @@ export default function MisTickets() {
       ) : (
         <ul className="tarjetas">
           {tickets.map((t) => (
-            <li key={t.id} className="tarjeta">
-              <div className="tarjeta__fila">
-                <span className="tarjeta__numero">{numeroTicket(t.id)}</span>
-                <InsigniaEstado estado={t.estado} />
-              </div>
-              <h2 className="tarjeta__titulo">{t.titulo}</h2>
-              <p className="tarjeta__meta">
-                {ETIQUETA_TIPO[t.tipo]} · {formatoFecha(t.creado_en)}
-                {t.asignado && <> · Lo atiende: {t.asignado.nombre ?? t.asignado.correo}</>}
-              </p>
-            </li>
+            <TarjetaTicket key={t.id} ticket={t} />
           ))}
         </ul>
       )}
