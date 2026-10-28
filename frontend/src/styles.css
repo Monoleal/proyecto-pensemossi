@@ -4,10 +4,12 @@
   --texto: #1f2937;
   --suave: #6b7280;
   --borde: #e5e7eb;
-  --primario: #1f9aff;
-  --baja: #16a34a;
-  --media: #d97706;
-  --alta: #dc2626;
+  --primario: #2563eb;
+  --peligro: #dc2626;
+  --creado: #6b7280;
+  --asignado: #2563eb;
+  --en_proceso: #d97706;
+  --finalizado: #16a34a;
 }
 
 * { box-sizing: border-box; }
@@ -19,29 +21,7 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-.app {
-  max-width: 560px;
-  margin: 40px auto;
-  padding: 24px;
-  background: var(--tarjeta);
-  border: 5px solid var(--borde);
-  border-radius: 12px;
-}
-
-.app h1 { margin: 0 0 4px; font-size: 1.5rem; }
-.total { margin: 0 0 20px; color: var(--suave); }
-.error { color: var(--alta); }
-
-/* Formulario */
-.formulario { display: flex; gap: 8px; }
-.formulario input { flex: 1; }
-.formulario input,
-.formulario select {
-  padding: 8px 10px;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  font: inherit;
-}
+h1 { margin: 0 0 16px; font-size: 1.5rem; }
 
 button {
   padding: 8px 12px;
@@ -53,43 +33,62 @@ button {
   cursor: pointer;
 }
 button:hover { opacity: 0.9; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde); }
 
-/* Lista */
-.lista { list-style: none; padding: 0; margin: 20px 0 0; }
+.error { color: var(--peligro); }
+.estado { margin: 24px 0; color: var(--suave); text-align: center; }
+.aviso { color: var(--suave); }
 
-.tarea {
+/* Marco general */
+.cabecera {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--tarjeta);
   border-bottom: 1px solid var(--borde);
 }
-.tarea__titulo { flex: 1; }
-.tarea--completada .tarea__titulo { text-decoration: line-through; color: var(--suave); }
+.cabecera__nav { display: flex; gap: 16px; flex: 1; }
+.cabecera__nav a { color: var(--suave); text-decoration: none; padding: 4px 0; }
+.cabecera__nav a.active { color: var(--primario); border-bottom: 2px solid var(--primario); }
+.cabecera__usuario { display: flex; align-items: center; gap: 8px; }
+.cabecera__usuario small { color: var(--suave); text-transform: uppercase; font-size: 0.7rem; }
 
-.prioridad { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-.prioridad--baja { color: var(--baja); }
-.prioridad--media { color: var(--media); }
-.prioridad--alta { color: var(--alta); }
+.contenido { max-width: 900px; margin: 24px auto; padding: 0 24px; }
 
-.btn-borrar { background: transparent; color: var(--alta); border: 1px solid var(--borde); }
-
-/* Estados */
-.estado { margin: 20px 0 0; color: var(--suave); text-align: center; }
-button:disabled, input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Resumen */
-.resumen { display: flex; gap: 12px; margin: 12px 0 20px; }
-.resumen__item {
-  flex: 1;
+/* Selector de usuario de pruebas */
+.login { max-width: 420px; margin: 64px auto; padding: 0 24px; }
+.login__lista { list-style: none; padding: 0; display: grid; gap: 8px; }
+.login__usuario {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 10px;
-  background: var(--fondo);
-  border-radius: 8px;
+  align-items: flex-start;
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  text-align: left;
 }
-.resumen__numero { font-size: 1.5rem; font-weight: 700; }
-.resumen__etiqueta { font-size: 0.75rem; color: var(--suave); text-transform: uppercase; }
-.resumen__item--pendientes .resumen__numero { color: var(--media); }
-.resumen__item--completadas .resumen__numero { color: var(--baja); }
+.login__usuario small { color: var(--suave); }
+
+/* Tarjetas de tickets */
+.tarjetas { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+.tarjeta__fila { display: flex; justify-content: space-between; align-items: center; }
+.tarjeta__numero { font-weight: 600; color: var(--suave); }
+.tarjeta__titulo { margin: 8px 0 4px; font-size: 1.1rem; }
+.tarjeta__meta { margin: 0; color: var(--suave); font-size: 0.85rem; }
+
+/* Insignia de estado */
+.insignia {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+}
+.insignia--creado { background: var(--creado); }
+.insignia--asignado { background: var(--asignado); }
+.insignia--en_proceso { background: var(--en_proceso); }
+.insignia--finalizado { background: var(--finalizado); }

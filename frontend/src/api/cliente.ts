@@ -1,0 +1,35 @@
+const CLAVE = 'psi_usuario_id';
+
+// MODO PRUEBAS: guardamos el id del usuario elegido y lo enviamos en cada petición.
+// Cuando llegue el login real, este es el único archivo que cambia (enviará el token).
+export function obtenerUsuarioId(): string | null {
+  try {
+    return localStorage.getItem(CLAVE);
+  } catch {
+    return null;
+  }
+}
+
+export function guardarUsuarioId(id: string | null): void {
+  try {
+    if (id) localStorage.setItem(CLAVE, id);
+    else localStorage.removeItem(CLAVE);
+  } catch {
+    /* sin almacenamiento disponible: se ignora */
+  }
+}
+
+// Única función que habla con el backend. <T> es el tipo que esperamos recibir.
+export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+  const headers = new Headers(opciones.headers);
+  if (opciones.body) headers.set('Content-Type', 'application/json');
+  const id = obtenerUsuarioId();
+  if (id) headers.set('x-usuario-id', id);
+
+  const r = await fetch(`/api${ruta}`, { ...opciones, headers });
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(d.error || `Error ${r.status}`);
+  }
+  return (r.status === 204 ? null : await r.json()) as T;
+}

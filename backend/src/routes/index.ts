@@ -1,18 +1,23 @@
 import { Router } from 'express';
+import { env } from '../config/env.js';
 import { autenticar, usuarioDe } from '../middleware/autenticacion.js';
+import devRouter from './dev.js';
 import healthRouter from './health.js';
-import tareasRouter from './tareas.js'; // práctica anterior; se eliminará con el nuevo frontend
 import ticketsRouter from './tickets.js';
 
 const router = Router();
 
 router.use('/health', healthRouter);
-router.use('/tareas', tareasRouter);
 router.use('/tickets', ticketsRouter);
 
 // Quién soy (útil para que el frontend sepa nombre y rol)
 router.get('/yo', autenticar, (req, res) => {
   res.json(usuarioDe(req));
 });
+
+// Solo en desarrollo: lista de usuarios para el selector de pruebas
+if (env.authMode === 'dev') {
+  router.use('/dev', devRouter);
+}
 
 export default router;
