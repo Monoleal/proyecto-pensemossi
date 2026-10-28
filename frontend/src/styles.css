@@ -227,3 +227,18 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .advertencia { padding: 12px 16px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; }
 .advertencia ul { margin: 4px 0; padding-left: 20px; }
+
+/* Filtros del panel */
+.cabecera__titulo { font-weight: 700; color: var(--texto); text-decoration: none; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filtros__buscar { flex: 1 1 280px; }
+.filtros input, .filtros select {
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+}
+.resultados { margin: 0 0 12px; color: var(--suave); font-size: 0.85rem; }
+.enlace { background: none; color: var(--primario); padding: 0; text-decoration: underline; }

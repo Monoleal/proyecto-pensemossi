@@ -1,15 +1,18 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useSesion } from '../context/SesionContext';
 
 // Marco común de todas las páginas: cabecera con navegación + contenido (<Outlet />)
 export default function Layout() {
   const { usuario, salir } = useSesion();
+  const navigate = useNavigate();
   if (!usuario) return null;
 
   return (
     <div className="marco">
       <header className="cabecera">
-        <strong className="cabecera__titulo">Tickets PSI</strong>
+        <Link to="/" className="cabecera__titulo">
+          Tickets PSI
+        </Link>
         <nav className="cabecera__nav">
           {usuario.rol === 'administracion' && <NavLink to="/panel">Panel</NavLink>}
           <NavLink to="/mis-tickets">Mis tickets</NavLink>
@@ -18,7 +21,13 @@ export default function Layout() {
         <div className="cabecera__usuario">
           <span>{usuario.nombre ?? usuario.correo}</span>
           <small>{usuario.rol}</small>
-          <button className="btn-secundario" onClick={salir}>
+          <button
+            className="btn-secundario"
+            onClick={() => {
+              salir();
+              navigate('/', { replace: true });
+            }}
+          >
             Salir
           </button>
         </div>
