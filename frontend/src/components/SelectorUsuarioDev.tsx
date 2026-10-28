@@ -29,7 +29,8 @@ export default function SelectorUsuarioDev() {
 
   return (
     <main className="login">
-      <h1>Plataforma de tickets</h1>
+      <img src="/logo-psi.png" alt="Pensemos SI · soluciones de industria" className="login__logo" />
+      <h1>Tickets PSI</h1>
       <p className="aviso">Modo de pruebas: elige con qué usuario entrar.</p>
       {error && <p className="error">{error}</p>}
       <ul className="login__lista">

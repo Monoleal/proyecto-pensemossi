@@ -11,7 +11,8 @@ export default function Layout() {
     <div className="marco">
       <header className="cabecera">
         <Link to="/" className="cabecera__titulo">
-          Tickets PSI
+          <img src="/logo-psi.png" alt="Pensemos SI" className="cabecera__logo" />
+          <span className="cabecera__app">Tickets PSI</span>
         </Link>
         <nav className="cabecera__nav">
           {usuario.rol === 'administracion' && <NavLink to="/panel">Panel</NavLink>}

@@ -4,7 +4,7 @@
   --texto: #1f2937;
   --suave: #6b7280;
   --borde: #e5e7eb;
-  --primario: #2563eb;
+  --primario: #354b60; /* azul corporativo Pensemos SI */
   --peligro: #dc2626;
   --creado: #6b7280;
   --asignado: #2563eb;
@@ -58,7 +58,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .contenido { max-width: 900px; margin: 24px auto; padding: 0 24px; }
 
 /* Selector de usuario de pruebas */
-.login { max-width: 420px; margin: 64px auto; padding: 0 24px; }
+.login { max-width: 420px; margin: 48px auto; padding: 0 24px; text-align: center; }
+.login__logo { width: 100%; max-width: 340px; height: auto; margin-bottom: 8px; }
+.login h1 { color: var(--primario); margin: 0 0 8px; }
+.login__lista { text-align: left; }
 .login__lista { list-style: none; padding: 0; display: grid; gap: 8px; }
 .login__usuario {
   width: 100%;
@@ -229,7 +232,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .advertencia ul { margin: 4px 0; padding-left: 20px; }
 
 /* Filtros del panel */
-.cabecera__titulo { font-weight: 700; color: var(--texto); text-decoration: none; }
+.cabecera__titulo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.cabecera__logo { height: 40px; width: auto; display: block; }
+.cabecera__app {
+  font-weight: 700;
+  color: var(--primario);
+  padding-left: 12px;
+  border-left: 2px solid var(--borde);
+  white-space: nowrap;
+}
 
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filtros__buscar { flex: 1 1 280px; }
