@@ -1,32 +1,39 @@
 import { useEffect, useState } from 'react';
-import FormularioTarea from './components/FormularioTarea.jsx';
-import ListaTareas from './components/ListaTareas.jsx';
-import Resumen from './components/Resumen.jsx';
+import FormularioTarea from './components/FormularioTarea';
+import ListaTareas from './components/ListaTareas';
+import Resumen from './components/Resumen';
+import type { Prioridad, Tarea } from './types/tarea';
 
 const API = '/api/tareas';
 
 export default function App() {
-  const [tareas, setTareas] = useState([]);
+  const [tareas, setTareas] = useState<Tarea[]>([]);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true); // primera carga de la lista
   const [guardando, setGuardando] = useState(false); // mientras se envía una acción
 
-  // Función única para hablar con el backend: lanza un Error si algo sale mal
-  async function peticion(url, opciones) {
+  // Función única para hablar con el backend: lanza un Error si algo sale mal.
+  // <T> es el tipo de dato que esperamos recibir (Tarea[], null, etc.)
+  async function peticion<T>(url: string, opciones?: RequestInit): Promise<T> {
     const r = await fetch(url, opciones);
     if (!r.ok) {
       const d = await r.json().catch(() => ({}));
       throw new Error(d.error || `Error ${r.status}`);
     }
-    return r.status === 204 ? null : r.json();
+    return (r.status === 204 ? null : await r.json()) as T;
+  }
+
+  // En un catch el error llega como "desconocido": hay que comprobar qué es
+  function mensajeDe(e: unknown): string {
+    return e instanceof Error ? e.message : 'Error desconocido';
   }
 
   async function cargar() {
     try {
-      setTareas(await peticion(API));
+      setTareas(await peticion<Tarea[]>(API));
       setError('');
     } catch (e) {
-      setError(e.message);
+      setError(mensajeDe(e));
     } finally {
       setCargando(false);
     }
@@ -38,14 +45,14 @@ export default function App() {
 
   // Ejecuta una acción, bloquea los botones mientras dura y recarga la lista.
   // Devuelve true si salió bien (el formulario lo usa para limpiarse).
-  async function ejecutar(accion) {
+  async function ejecutar(accion: () => Promise<unknown>): Promise<boolean> {
     setGuardando(true);
     try {
       await accion();
       await cargar();
       return true;
     } catch (e) {
-      setError(e.message);
+      setError(mensajeDe(e));
       return false;
     } finally {
       setGuardando(false);
@@ -54,21 +61,26 @@ export default function App() {
 
   const json = { 'Content-Type': 'application/json' };
 
-  const agregar = (titulo, prioridad) =>
+  const agregar = (titulo: string, prioridad: Prioridad) =>
     ejecutar(() =>
-      peticion(API, { method: 'POST', headers: json, body: JSON.stringify({ titulo, prioridad }) })
+      peticion<Tarea>(API, {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({ titulo, prioridad }),
+      })
     );
 
-  const alternar = (t) =>
+  const alternar = (t: Tarea) =>
     ejecutar(() =>
-      peticion(`${API}/${t.id}`, {
+      peticion<Tarea>(`${API}/${t.id}`, {
         method: 'PATCH',
         headers: json,
         body: JSON.stringify({ completada: !t.completada }),
       })
     );
 
-  const borrar = (id) => ejecutar(() => peticion(`${API}/${id}`, { method: 'DELETE' }));
+  const borrar = (id: number) =>
+    ejecutar(() => peticion<null>(`${API}/${id}`, { method: 'DELETE' }));
 
   return (
     <main className="app">

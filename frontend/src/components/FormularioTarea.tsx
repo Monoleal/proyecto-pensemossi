@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import type { Prioridad } from '../types/tarea';
 
-// Props: onAgregar(titulo, prioridad) -> devuelve una promesa con true/false
-//        guardando -> true mientras hay una petición en curso
-export default function FormularioTarea({ onAgregar, guardando }) {
+interface Props {
+  // Devuelve una promesa con true si se guardó bien, false si falló
+  onAgregar: (titulo: string, prioridad: Prioridad) => Promise<boolean>;
+  guardando: boolean;
+}
+
+export default function FormularioTarea({ onAgregar, guardando }: Props) {
   const [titulo, setTitulo] = useState('');
-  const [prioridad, setPrioridad] = useState('media');
+  const [prioridad, setPrioridad] = useState<Prioridad>('media');
 
-  async function enviar(e) {
+  async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!titulo.trim()) return;
     const ok = await onAgregar(titulo, prioridad);
@@ -21,7 +26,11 @@ export default function FormularioTarea({ onAgregar, guardando }) {
         placeholder="Nueva tarea..."
         disabled={guardando}
       />
-      <select value={prioridad} onChange={(e) => setPrioridad(e.target.value)} disabled={guardando}>
+      <select
+        value={prioridad}
+        onChange={(e) => setPrioridad(e.target.value as Prioridad)}
+        disabled={guardando}
+      >
         <option value="baja">Baja</option>
         <option value="media">Media</option>
         <option value="alta">Alta</option>

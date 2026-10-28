@@ -1,5 +1,13 @@
-// Props: tarea (objeto), onAlternar(tarea), onBorrar(id), guardando
-export default function TareaItem({ tarea, onAlternar, onBorrar, guardando }) {
+import type { Tarea } from '../types/tarea';
+
+interface Props {
+  tarea: Tarea;
+  onAlternar: (tarea: Tarea) => void;
+  onBorrar: (id: number) => void;
+  guardando: boolean;
+}
+
+export default function TareaItem({ tarea, onAlternar, onBorrar, guardando }: Props) {
   // Clases dinámicas: se agrega 'tarea--completada' solo si está completada
   const clase = tarea.completada ? 'tarea tarea--completada' : 'tarea';
 

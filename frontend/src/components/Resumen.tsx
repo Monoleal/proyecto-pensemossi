@@ -1,6 +1,11 @@
-// Props: tareas (array)
+import type { Tarea } from '../types/tarea';
+
+interface Props {
+  tareas: Tarea[];
+}
+
 // No guarda estado propio: calcula todo a partir de las tareas ("estado derivado")
-export default function Resumen({ tareas }) {
+export default function Resumen({ tareas }: Props) {
   const completadas = tareas.filter((t) => t.completada).length;
   const pendientes = tareas.length - completadas;
 
