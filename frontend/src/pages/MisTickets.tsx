@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listarMios } from '../api/tickets';
+import GrupoOpciones from '../components/GrupoOpciones';
 import TarjetaTicket from '../components/TarjetaTicket';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
 import type { EstadoTicket, Ticket } from '../types/ticket';
@@ -49,18 +50,15 @@ export default function MisTickets() {
             onChange={(e) => escribirTexto(e.target.value)}
             aria-label="Buscar en mis tickets"
           />
-          <select
-            value={estado}
-            onChange={(e) => cambiar('estado', e.target.value, 'todos')}
-            aria-label="Estado"
-          >
-            <option value="todos">Todos los estados</option>
-            {ESTADOS.map((e) => (
-              <option key={e} value={e}>
-                {ETIQUETA_ESTADO[e]}
-              </option>
-            ))}
-          </select>
+          <GrupoOpciones
+            etiqueta="Estado"
+            valor={estado}
+            onCambio={(v) => cambiar('estado', v, 'todos')}
+            opciones={[
+              { valor: 'todos', etiqueta: 'Todos' },
+              ...ESTADOS.map((e) => ({ valor: e, etiqueta: ETIQUETA_ESTADO[e] })),
+            ]}
+          />
           {hayFiltros && (
             <button type="button" className="btn-secundario" onClick={() => limpiar(['q', 'estado'])}>
               Limpiar filtros

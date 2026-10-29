@@ -52,21 +52,36 @@ export default function Resumen() {
       <header className="resumen__cabecera">
         <h1>Resumen mensual</h1>
         <div className="selector-mes">
-          <button className="btn-secundario" onClick={() => irA(sumarMeses(mes, -1))} aria-label="Mes anterior">
-            ‹
-          </button>
-          <strong className="selector-mes__nombre">{etiquetaMes(mes)}</strong>
-          <button
-            className="btn-secundario"
-            onClick={() => irA(sumarMeses(mes, 1))}
-            disabled={esActual}
-            aria-label="Mes siguiente"
-          >
-            ›
-          </button>
+          {/* Un solo control agrupado: flecha · mes · flecha */}
+          <div className="selector-mes__grupo" role="group" aria-label="Elegir mes">
+            <button
+              className="selector-mes__flecha"
+              onClick={() => irA(sumarMeses(mes, -1))}
+              aria-label="Mes anterior"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </button>
+            <strong className="selector-mes__nombre">{etiquetaMes(mes)}</strong>
+            <button
+              className="selector-mes__flecha"
+              onClick={() => irA(sumarMeses(mes, 1))}
+              disabled={esActual}
+              aria-label="Mes siguiente"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
           {!esActual && (
-            <button className="enlace" onClick={() => irA(actual)}>
-              Ir al mes actual
+            <button className="btn-mes-actual" onClick={() => irA(actual)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M8 3v4M16 3v4M3 10h18" />
+              </svg>
+              Mes actual
             </button>
           )}
         </div>

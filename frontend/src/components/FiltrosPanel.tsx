@@ -1,3 +1,5 @@
+import GrupoOpciones from './GrupoOpciones';
+
 interface Props {
   texto: string;
   tipo: string;
@@ -31,32 +33,39 @@ export default function FiltrosPanel({
         aria-label="Buscar tickets"
       />
 
-      <select value={tipo} onChange={(e) => onCambio('tipo', e.target.value)} aria-label="Tipo">
-        <option value="todos">Todos los tipos</option>
-        <option value="administrativo">Administrativo</option>
-        <option value="tecnico">Técnico</option>
-      </select>
+      <GrupoOpciones
+        etiqueta="Tipo"
+        valor={tipo}
+        onCambio={(v) => onCambio('tipo', v)}
+        opciones={[
+          { valor: 'todos', etiqueta: 'Todos' },
+          { valor: 'administrativo', etiqueta: 'Administrativo' },
+          { valor: 'tecnico', etiqueta: 'Técnico' },
+        ]}
+      />
 
-      <select
-        value={urgencia}
-        onChange={(e) => onCambio('urgencia', e.target.value)}
-        aria-label="Urgencia"
-      >
-        <option value="todas">Cualquier urgencia</option>
-        <option value="alta">Urgencia alta</option>
-        <option value="media">Urgencia media</option>
-        <option value="baja">Urgencia baja</option>
-      </select>
+      <GrupoOpciones
+        etiqueta="Urgencia"
+        valor={urgencia}
+        onCambio={(v) => onCambio('urgencia', v)}
+        opciones={[
+          { valor: 'todas', etiqueta: 'Todas' },
+          { valor: 'alta', etiqueta: 'Alta' },
+          { valor: 'media', etiqueta: 'Media' },
+          { valor: 'baja', etiqueta: 'Baja' },
+        ]}
+      />
 
-      <select
-        value={asignado}
-        onChange={(e) => onCambio('asignado', e.target.value)}
-        aria-label="Responsable"
-      >
-        <option value="todos">Cualquier responsable</option>
-        <option value="mios">Asignados a mí</option>
-        <option value="sin_asignar">Sin asignar</option>
-      </select>
+      <GrupoOpciones
+        etiqueta="Responsable"
+        valor={asignado}
+        onCambio={(v) => onCambio('asignado', v)}
+        opciones={[
+          { valor: 'todos', etiqueta: 'Todos' },
+          { valor: 'mios', etiqueta: 'Asignados a mí' },
+          { valor: 'sin_asignar', etiqueta: 'Sin asignar' },
+        ]}
+      />
 
       {hayFiltros && (
         <button type="button" className="btn-secundario" onClick={onLimpiar}>

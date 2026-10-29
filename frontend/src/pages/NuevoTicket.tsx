@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { listarFormularios } from '../api/tickets';
+import BotonVolver from '../components/BotonVolver';
 import FormularioTicket from '../components/FormularioTicket';
 import IconoCatalogo from '../components/IconosCatalogo';
 import { CATALOGO } from '../config/catalogo';
@@ -39,9 +40,7 @@ export default function NuevoTicket() {
       ) : elegida && formulario ? (
         <>
           <div className="solicitud-elegida">
-            <button type="button" className="btn-secundario" onClick={() => setParams({})}>
-              ← Cambiar solicitud
-            </button>
+            <BotonVolver onClick={() => setParams({})}>Cambiar solicitud</BotonVolver>
             <span className="solicitud-elegida__titulo">
               <span className="catalogo__icono catalogo__icono--chico">
                 <IconoCatalogo nombre={elegida.icono} tamano={18} />

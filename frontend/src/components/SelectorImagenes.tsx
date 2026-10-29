@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import BotonArchivos from './BotonArchivos';
 import { MAX_IMAGENES, TIPOS_IMAGEN, validarImagen } from '../utils/adjuntos';
 
 interface Props {
@@ -44,11 +45,6 @@ export default function SelectorImagenes({ archivos, onCambio, deshabilitado }: 
     return () => document.removeEventListener('paste', alPegar);
   });
 
-  function alElegir(e: ChangeEvent<HTMLInputElement>) {
-    agregar(Array.from(e.target.files ?? []));
-    e.target.value = ''; // permite volver a elegir el mismo archivo
-  }
-
   function quitar(indice: number) {
     onCambio(archivos.filter((_, i) => i !== indice));
     setError('');
@@ -56,15 +52,20 @@ export default function SelectorImagenes({ archivos, onCambio, deshabilitado }: 
 
   return (
     <div className="campo">
-      <label htmlFor="imagenes">Imágenes (opcional)</label>
-      <input
-        id="imagenes"
-        type="file"
-        accept={TIPOS_IMAGEN.join(',')}
-        multiple
-        onChange={alElegir}
-        disabled={deshabilitado || archivos.length >= MAX_IMAGENES}
-      />
+      <span className="campo__titulo">Imágenes (opcional)</span>
+      <div className="archivo-fila">
+        <BotonArchivos
+          id="imagenes"
+          texto="Elegir imágenes"
+          accept={TIPOS_IMAGEN.join(',')}
+          multiple
+          onElegir={agregar}
+          deshabilitado={deshabilitado || archivos.length >= MAX_IMAGENES}
+        />
+        <span className="campo__ayuda">
+          {archivos.length} de {MAX_IMAGENES} seleccionadas
+        </span>
+      </div>
       <small className="campo__ayuda">
         Hasta {MAX_IMAGENES} imágenes de máximo 5 MB. También puedes pegar un pantallazo con
         Ctrl+V.

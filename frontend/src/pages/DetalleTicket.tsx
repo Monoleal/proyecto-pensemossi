@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { listarFormularios, obtenerDetalle } from '../api/tickets';
+import BotonVolver from '../components/BotonVolver';
 import AccionesTicket from '../components/AccionesTicket';
 import AjusteUrgencia from '../components/AjusteUrgencia';
 import FormularioComentario from '../components/FormularioComentario';
@@ -53,11 +54,7 @@ export default function DetalleTicket() {
   if (!Number.isInteger(numero)) return <p className="error">Número de ticket no válido</p>;
   if (cargando) return <p className="estado">Cargando ticket...</p>;
 
-  const volver = (
-    <button className="btn-secundario" onClick={() => navigate(-1)}>
-      ← Volver
-    </button>
-  );
+  const volver = <BotonVolver onClick={() => navigate(-1)}>Volver</BotonVolver>;
 
   if (!detalle) {
     return (

@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import { subirAdjunto } from '../api/tickets';
 import type { Adjunto } from '../types/ticket';
+import BotonArchivos from './BotonArchivos';
 import { MAX_IMAGENES, TIPOS_IMAGEN, validarImagen } from '../utils/adjuntos';
 import { mensajeDe } from '../utils/formato';
 
@@ -15,10 +16,7 @@ export default function GaleriaAdjuntos({ ticketId, adjuntos, puedeAgregar, onAc
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState('');
 
-  async function alElegir(e: ChangeEvent<HTMLInputElement>) {
-    const archivos = Array.from(e.target.files ?? []);
-    e.target.value = '';
-    if (archivos.length === 0) return;
+  async function alElegir(archivos: File[]) {
 
     if (adjuntos.length + archivos.length > MAX_IMAGENES) {
       setError(`Máximo ${MAX_IMAGENES} imágenes por ticket`);
@@ -65,14 +63,13 @@ export default function GaleriaAdjuntos({ ticketId, adjuntos, puedeAgregar, onAc
 
       {puedeAgregar && adjuntos.length < MAX_IMAGENES && (
         <div className="campo">
-          <label htmlFor="agregar-imagen">Agregar imagen</label>
-          <input
+          <BotonArchivos
             id="agregar-imagen"
-            type="file"
+            texto="Agregar imagen"
             accept={TIPOS_IMAGEN.join(',')}
             multiple
-            onChange={alElegir}
-            disabled={subiendo}
+            onElegir={alElegir}
+            deshabilitado={subiendo}
           />
           {subiendo && <small className="campo__ayuda">Subiendo...</small>}
         </div>
