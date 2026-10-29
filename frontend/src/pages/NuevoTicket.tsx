@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { listarFormularios } from '../api/tickets';
 import FormularioTicket from '../components/FormularioTicket';
+import IconoCatalogo from '../components/IconosCatalogo';
+import { CATALOGO } from '../config/catalogo';
 import type { FormularioDef } from '../types/formulario';
-import type { TipoTicket } from '../types/ticket';
-import { mensajeDe } from '../utils/formato';
+import { ETIQUETA_TIPO, mensajeDe } from '../utils/formato';
 
 export default function NuevoTicket() {
   const [formularios, setFormularios] = useState<FormularioDef[]>([]);
-  const [tipo, setTipo] = useState<TipoTicket | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  // La tarjeta elegida vive en la URL (?opcion=equipos): el botón "atrás" vuelve al catálogo
+  const [params, setParams] = useSearchParams();
 
   useEffect(() => {
     let activo = true;
@@ -22,7 +25,10 @@ export default function NuevoTicket() {
     };
   }, []);
 
-  const seleccionado = formularios.find((f) => f.tipo === tipo);
+  // Solo mostramos tarjetas cuyo formulario existe en el backend
+  const opciones = CATALOGO.filter((o) => formularios.some((f) => f.tipo === o.tipo));
+  const elegida = opciones.find((o) => o.id === params.get('opcion'));
+  const formulario = elegida && formularios.find((f) => f.tipo === elegida.tipo);
 
   return (
     <section>
@@ -30,25 +36,43 @@ export default function NuevoTicket() {
       {error && <p className="error">{error}</p>}
       {cargando ? (
         <p className="estado">Cargando formularios...</p>
+      ) : elegida && formulario ? (
+        <>
+          <div className="solicitud-elegida">
+            <button type="button" className="btn-secundario" onClick={() => setParams({})}>
+              ← Cambiar solicitud
+            </button>
+            <span className="solicitud-elegida__titulo">
+              <span className="catalogo__icono catalogo__icono--chico">
+                <IconoCatalogo nombre={elegida.icono} tamano={18} />
+              </span>
+              {elegida.titulo}
+            </span>
+          </div>
+          {/* key: al cambiar de tarjeta se reinicia el formulario por completo */}
+          <FormularioTicket key={elegida.id} formulario={formulario} />
+        </>
       ) : (
         <>
-          <p className="aviso">¿Qué tipo de ticket quieres crear?</p>
-          <div className="selector-tipo">
-            {formularios.map((f) => (
+          <p className="aviso">¿Qué necesitas solicitar? Elige una opción para continuar.</p>
+          <div className="catalogo">
+            {opciones.map((o) => (
               <button
-                key={f.tipo}
+                key={o.id}
                 type="button"
-                className={f.tipo === tipo ? 'selector-tipo__opcion activa' : 'selector-tipo__opcion'}
-                onClick={() => setTipo(f.tipo)}
+                className="catalogo__tarjeta"
+                onClick={() => setParams({ opcion: o.id })}
               >
-                <strong>{f.nombre}</strong>
-                <small>{f.descripcion}</small>
+                <span className="catalogo__icono">
+                  <IconoCatalogo nombre={o.icono} />
+                </span>
+                <strong className="catalogo__titulo">{o.titulo}</strong>
+                <span className="catalogo__descripcion">{o.descripcion}</span>
+                <span className="catalogo__tipo">Ticket {ETIQUETA_TIPO[o.tipo].toLowerCase()}</span>
               </button>
             ))}
           </div>
-
-          {/* key={tipo}: al cambiar de tipo se reinicia el formulario por completo */}
-          {seleccionado && <FormularioTicket key={seleccionado.tipo} formulario={seleccionado} />}
+          {opciones.length === 0 && <p className="estado">No hay tipos de solicitud disponibles.</p>}
         </>
       )}
     </section>

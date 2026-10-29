@@ -18,6 +18,7 @@ export default function Layout() {
         </Link>
         <nav className="cabecera__nav">
           {usuario.rol === 'administracion' && <NavLink to="/panel">Panel</NavLink>}
+          {usuario.rol === 'administracion' && <NavLink to="/resumen">Resumen</NavLink>}
           <NavLink to="/mis-tickets">Mis tickets</NavLink>
           <NavLink to="/nuevo-ticket">Nuevo ticket</NavLink>
         </nav>

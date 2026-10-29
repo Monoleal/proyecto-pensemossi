@@ -6,6 +6,7 @@ import { useSesion } from '../context/SesionContext';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
 import type { EstadoTicket, Ticket } from '../types/ticket';
 import { coincide } from '../utils/busqueda';
+import { enMes, etiquetaMes, mesValido } from '../utils/fechas';
 import { ETIQUETA_ESTADO, mensajeDe } from '../utils/formato';
 
 const ESTADOS: EstadoTicket[] = ['creado', 'asignado', 'en_proceso', 'finalizado'];
@@ -23,6 +24,10 @@ export default function Panel() {
   const tipo = valido(params.get('tipo'), ['todos', 'administrativo', 'tecnico'], 'todos');
   const urgencia = valido(params.get('urgencia'), ['todas', 'alta', 'media', 'baja'], 'todas');
   const asignado = valido(params.get('asignado'), ['todos', 'mios', 'sin_asignar'], 'todos');
+
+  // Filtros por mes que llegan desde la pestaña Resumen: ?mes= (creados) y ?cierre= (finalizados)
+  const mes = mesValido(params.get('mes')) ? params.get('mes') : null;
+  const cierre = mesValido(params.get('cierre')) ? params.get('cierre') : null;
 
   async function cargar() {
     try {
@@ -57,6 +62,8 @@ export default function Panel() {
   const generales = tickets.filter(
     (t) =>
       coincide(t, consulta) &&
+      (!mes || enMes(t.creado_en, mes)) &&
+      (!cierre || enMes(t.finalizado_en, cierre)) &&
       (tipo === 'todos' || t.tipo === tipo) &&
       (urgencia === 'todas' || t.urgencia === urgencia) &&
       (asignado === 'todos' ||
@@ -66,7 +73,7 @@ export default function Panel() {
   const contar = (e: EstadoTicket) => generales.filter((t) => t.estado === e).length;
   const visibles = estado === 'todos' ? generales : generales.filter((t) => t.estado === estado);
 
-  const hayFiltros = Boolean(consulta) || tipo !== 'todos' || urgencia !== 'todas' || asignado !== 'todos';
+  const hayFiltros = Boolean(consulta) || Boolean(mes) || Boolean(cierre) || tipo !== 'todos' || urgencia !== 'todas' || asignado !== 'todos';
 
   function mensajeVacio() {
     if (generales.length > 0) {
@@ -102,8 +109,25 @@ export default function Panel() {
         onCambio={(clave, valor) =>
           cambiarParam(clave, valor, clave === 'urgencia' ? 'todas' : 'todos')
         }
-        onLimpiar={() => limpiar(['q', 'tipo', 'urgencia', 'asignado'])}
+        onLimpiar={() => limpiar(['q', 'tipo', 'urgencia', 'asignado', 'mes', 'cierre'])}
       />
+
+      {(mes || cierre) && (
+        <div className="chips">
+          {mes && (
+            <span className="chip">
+              Creados en {etiquetaMes(mes)}
+              <button aria-label="Quitar filtro de mes" onClick={() => limpiar(['mes'])}>×</button>
+            </span>
+          )}
+          {cierre && (
+            <span className="chip">
+              Finalizados en {etiquetaMes(cierre)}
+              <button aria-label="Quitar filtro de mes" onClick={() => limpiar(['cierre'])}>×</button>
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="contadores">
         <button

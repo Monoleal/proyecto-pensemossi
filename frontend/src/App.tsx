@@ -6,6 +6,7 @@ import DetalleTicket from './pages/DetalleTicket';
 import MisTickets from './pages/MisTickets';
 import NuevoTicket from './pages/NuevoTicket';
 import Panel from './pages/Panel';
+import Resumen from './pages/Resumen';
 
 export default function App() {
   const { usuario, cargando } = useSesion();
@@ -25,6 +26,10 @@ export default function App() {
         <Route
           path="/panel"
           element={esAdmin ? <Panel /> : <Navigate to="/mis-tickets" replace />}
+        />
+        <Route
+          path="/resumen"
+          element={esAdmin ? <Resumen /> : <Navigate to="/mis-tickets" replace />}
         />
         <Route path="/tickets/:id" element={<DetalleTicket />} />
         <Route path="/mis-tickets" element={<MisTickets />} />

@@ -1,0 +1,72 @@
+import type { ReactNode } from 'react';
+
+// Iconos del catálogo de "Nuevo ticket" (trazos simples, sin librerías).
+// Para usar un icono nuevo: agrega aquí su dibujo y escribe su nombre en config/catalogo.ts.
+const TRAZOS: Record<string, ReactNode> = {
+  'usuario-mas': (
+    <>
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1" />
+      <path d="M19 8v6M16 11h6" />
+    </>
+  ),
+  llave: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
+    </>
+  ),
+  monitor: (
+    <>
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </>
+  ),
+  red: (
+    <>
+      <path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0" />
+      <circle cx="12" cy="19.5" r="1" />
+    </>
+  ),
+  soporte: (
+    <>
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <rect x="2" y="14" width="4" height="6" rx="1.5" />
+      <rect x="18" y="14" width="4" height="6" rx="1.5" />
+      <path d="M20 20c0 1.5-2 2-5 2" />
+    </>
+  ),
+  portapapeles: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4h6v3H9zM9 12h6M9 16h6" />
+    </>
+  ),
+  bombilla: (
+    <>
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" />
+    </>
+  ),
+};
+
+export type NombreIcono = keyof typeof TRAZOS;
+export const NOMBRES_ICONO = Object.keys(TRAZOS);
+
+export default function IconoCatalogo({ nombre, tamano = 28 }: { nombre: string; tamano?: number }) {
+  return (
+    <svg
+      width={tamano}
+      height={tamano}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {TRAZOS[nombre]}
+    </svg>
+  );
+}
