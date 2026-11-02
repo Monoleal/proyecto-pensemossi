@@ -1,4 +1,6 @@
 // Misma forma que devuelve el backend (backend/src/types/ticket.ts)
+import type { PermisoApp } from './personal';
+
 export type Rol = 'solicitante' | 'administracion';
 export type TipoTicket = 'administrativo' | 'tecnico';
 export type EstadoTicket = 'creado' | 'asignado' | 'en_proceso' | 'finalizado';
@@ -10,6 +12,7 @@ export interface Perfil {
   correo: string;
   nombre: string | null;
   rol: Rol;
+  permisos: PermisoApp[]; // permisos del panel Personal (independientes del rol)
 }
 
 export interface PersonaResumen {

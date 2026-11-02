@@ -1,3 +1,5 @@
+import type { PermisoApp } from './personal.js';
+
 export type Rol = 'solicitante' | 'administracion';
 export type TipoTicket = 'administrativo' | 'tecnico';
 export type EstadoTicket = 'creado' | 'asignado' | 'en_proceso' | 'finalizado';
@@ -9,6 +11,7 @@ export interface Perfil {
   correo: string;
   nombre: string | null;
   rol: Rol;
+  permisos: PermisoApp[]; // permisos del panel Personal (independientes del rol)
 }
 
 // Quién está haciendo la petición (lo fija el middleware de autenticación)

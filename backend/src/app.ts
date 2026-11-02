@@ -7,7 +7,7 @@ import apiRouter from './routes/index.js';
 export const app = express();
 
 app.use(cors({ origin: env.frontendUrl }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 app.use('/api', apiRouter);
 

@@ -1,7 +1,10 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import BotonTema from './BotonTema';
+import EnlacePersonal from './EnlacePersonal';
 import Logo from './Logo';
+import { NovedadesPersonalProvider } from '../context/NovedadesPersonalContext';
 import { useSesion } from '../context/SesionContext';
+import { tienePermiso } from '../utils/personal';
 
 // Marco común de todas las páginas: cabecera con navegación + contenido (<Outlet />)
 export default function Layout() {
@@ -9,7 +12,10 @@ export default function Layout() {
   const navigate = useNavigate();
   if (!usuario) return null;
 
+  const veraPersonal = tienePermiso(usuario, 'personal_ver');
+
   return (
+    <NovedadesPersonalProvider habilitado={veraPersonal}>
     <div className="marco">
       <header className="cabecera">
         <Link to="/" className="cabecera__titulo">
@@ -21,6 +27,7 @@ export default function Layout() {
           {usuario.rol === 'administracion' && <NavLink to="/resumen">Resumen</NavLink>}
           <NavLink to="/mis-tickets">Mis tickets</NavLink>
           <NavLink to="/nuevo-ticket">Nuevo ticket</NavLink>
+          {veraPersonal && <EnlacePersonal />}
         </nav>
         <div className="cabecera__usuario">
           <span>{usuario.nombre ?? usuario.correo}</span>
@@ -41,5 +48,6 @@ export default function Layout() {
         <Outlet />
       </main>
     </div>
+    </NovedadesPersonalProvider>
   );
 }

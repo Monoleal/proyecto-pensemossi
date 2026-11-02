@@ -2,6 +2,7 @@ import type { Request, RequestHandler } from 'express';
 import { env } from '../config/env.js';
 import { usuarioIdSchema } from '../schemas/ticket.schema.js';
 import { obtenerPerfil } from '../services/perfiles.service.js';
+import type { PermisoApp } from '../types/personal.js';
 import type { UsuarioActual } from '../types/ticket.js';
 import { AppError } from '../utils/errores.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -27,6 +28,16 @@ export const soloAdmin: RequestHandler = (req, _res, next) => {
   }
   next();
 };
+
+// Permite el paso solo a quien tenga el permiso indicado (panel Personal)
+export const exigirPermiso =
+  (permiso: PermisoApp): RequestHandler =>
+  (req, _res, next) => {
+    if (!req.usuario?.permisos.includes(permiso)) {
+      return next(new AppError(403, 'No tienes permiso para hacer esto'));
+    }
+    next();
+  };
 
 // Obtiene el usuario de la petición (lanza 401 si no se autenticó)
 export function usuarioDe(req: Request): UsuarioActual {

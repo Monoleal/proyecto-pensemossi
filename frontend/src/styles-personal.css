@@ -1,0 +1,108 @@
+/* Panel "Personal". Archivo aparte para no mezclarse con styles.css mientras se trabaja
+   en paralelo. Usa las mismas variables de color (modo claro y oscuro). */
+
+:root {
+  --novedad: #dc2626;
+  --alta-fondo: #dcfce7;
+  --alta-texto: #166534;
+  --baja-fondo: #fee2e2;
+  --baja-texto: #991b1b;
+  --mod-fondo: #fef3c7;
+  --mod-texto: #92400e;
+  --reac-fondo: #dbeafe;
+  --reac-texto: #1e40af;
+}
+:root[data-tema='oscuro'] {
+  --novedad: #f87171;
+  --alta-fondo: #123524;
+  --alta-texto: #86efac;
+  --baja-fondo: #3b1a1a;
+  --baja-texto: #fca5a5;
+  --mod-fondo: #3a3115;
+  --mod-texto: #fcd34d;
+  --reac-fondo: #172a4a;
+  --reac-texto: #93c5fd;
+}
+
+/* Esta pantalla necesita más ancho (tabla + panel lateral) que el resto de la plataforma */
+.contenido:has(.personal) { max-width: 1240px; }
+
+/* Punto rojo en la cabecera */
+.enlace-personal { display: inline-flex; align-items: center; gap: 6px; }
+.punto-rojo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--novedad);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.punto-rojo--suelto { min-width: 10px; width: 10px; height: 10px; padding: 0; }
+
+/* Botón con aspecto de botón pero que es un enlace */
+.boton-enlace {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--primario);
+  color: #fff;
+  text-decoration: none;
+}
+.boton-enlace:hover { opacity: 0.9; }
+.boton-enlace--secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde); }
+
+/* Pantalla principal */
+.personal__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.personal__cabecera h1 { margin: 0; }
+.personal__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .personal__rejilla { grid-template-columns: minmax(0, 1fr); } }
+.personal__principal { min-width: 0; }
+
+/* Tabla */
+.tabla-contenedor { overflow-x: auto; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.tabla th, .tabla td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.tabla th { color: var(--suave); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+.tabla tbody tr:last-child td { border-bottom: none; }
+.tabla__retirado td { color: var(--suave); }
+.etiqueta-retirado { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--baja-fondo); color: var(--baja-texto); font-size: 0.7rem; font-weight: 600; }
+
+/* Panel lateral de cambios */
+.cambios { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.cambios__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cambios__cabecera h2 { margin: 0; font-size: 1.05rem; }
+.cambios__cabecera button { padding: 4px 10px; font-size: 0.8rem; }
+.cambios__resumen { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--novedad); font-weight: 600; font-size: 0.9rem; }
+.cambios__lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.cambio { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; }
+.cambio--nuevo { border-color: var(--novedad); background: color-mix(in srgb, var(--novedad) 8%, transparent); }
+.cambio__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cambio__nuevo { color: var(--novedad); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+.cambio__nombre { font-size: 0.95rem; }
+.cambio__campos { margin: 0; padding-left: 16px; font-size: 0.82rem; color: var(--suave); }
+.cambio__meta { color: var(--suave); font-size: 0.75rem; }
+.cambio__tipo { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+.cambio__tipo--alta { background: var(--alta-fondo); color: var(--alta-texto); }
+.cambio__tipo--baja { background: var(--baja-fondo); color: var(--baja-texto); }
+.cambio__tipo--modificacion { background: var(--mod-fondo); color: var(--mod-texto); }
+.cambio__tipo--reactivacion { background: var(--reac-fondo); color: var(--reac-texto); }
+
+/* Pantalla de carga */
+.carga { display: grid; gap: 16px; }
+.carga h1 { margin: 0; }
+.carga p { margin: 0; }
+.carga__nombre { color: var(--suave); font-size: 0.9rem; }
+.carga__columnas { color: var(--suave); font-size: 0.85rem; }
+.carga__errores { padding: 12px 16px; border: 1px solid var(--peligro); border-radius: 10px; color: var(--peligro); }
+.carga__errores ul { margin: 8px 0 0; padding-left: 20px; max-height: 220px; overflow-y: auto; }
+.carga__retirar { display: flex; align-items: center; gap: 8px; }
+.carga__detalle { max-height: 420px; overflow-y: auto; }
+.carga__acciones { display: flex; justify-content: flex-end; gap: 8px; }
+.carga .kpis { margin-bottom: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 760px) { .carga .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
