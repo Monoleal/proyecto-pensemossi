@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { asignarTicket, listarTodos } from '../api/tickets';
 import FiltrosPanel from '../components/FiltrosPanel';
 import TarjetaTicket from '../components/TarjetaTicket';
+import { useNotificaciones } from '../context/NotificacionesContext';
 import { useSesion } from '../context/SesionContext';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
 import type { EstadoTicket, Ticket } from '../types/ticket';
 import { coincide } from '../utils/busqueda';
 import { enMes, etiquetaMes, mesValido } from '../utils/fechas';
-import { ETIQUETA_ESTADO, mensajeDe } from '../utils/formato';
+import { ETIQUETA_ESTADO, mensajeDe, numeroTicket } from '../utils/formato';
+import { abiertoAlCierre, mesActual } from '../utils/resumen';
 
 const ESTADOS: EstadoTicket[] = ['creado', 'asignado', 'en_proceso', 'finalizado'];
 
 export default function Panel() {
   const { usuario } = useSesion();
+  const navigate = useNavigate();
+  const { notificar } = useNotificaciones();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState<number | null>(null); // ticket que se está aceptando
@@ -28,6 +33,7 @@ export default function Panel() {
   // Filtros por mes que llegan desde la pestaña Resumen: ?mes= (creados) y ?cierre= (finalizados)
   const mes = mesValido(params.get('mes')) ? params.get('mes') : null;
   const cierre = mesValido(params.get('cierre')) ? params.get('cierre') : null;
+  const abiertos = mesValido(params.get('abiertos')) ? params.get('abiertos') : null; // abiertos al cierre de ese mes
 
   async function cargar() {
     try {
@@ -48,10 +54,12 @@ export default function Panel() {
     setOcupado(id);
     try {
       await asignarTicket(id);
+      // Al aceptarlo pasamos directo a su detalle, donde está el siguiente paso (comenzar a trabajar)
+      notificar(`${numeroTicket(id)} aceptado: ahora es tuyo`);
+      navigate(`/tickets/${id}`);
     } catch (e) {
       setError(mensajeDe(e)); // p. ej. otro administrador lo aceptó primero
-    } finally {
-      await cargar();
+      await cargar(); // se queda en el panel y la lista se actualiza
       setOcupado(null);
     }
   }
@@ -64,6 +72,7 @@ export default function Panel() {
       coincide(t, consulta) &&
       (!mes || enMes(t.creado_en, mes)) &&
       (!cierre || enMes(t.finalizado_en, cierre)) &&
+      (!abiertos || abiertoAlCierre(t, abiertos)) &&
       (tipo === 'todos' || t.tipo === tipo) &&
       (urgencia === 'todas' || t.urgencia === urgencia) &&
       (asignado === 'todos' ||
@@ -73,7 +82,7 @@ export default function Panel() {
   const contar = (e: EstadoTicket) => generales.filter((t) => t.estado === e).length;
   const visibles = estado === 'todos' ? generales : generales.filter((t) => t.estado === estado);
 
-  const hayFiltros = Boolean(consulta) || Boolean(mes) || Boolean(cierre) || tipo !== 'todos' || urgencia !== 'todas' || asignado !== 'todos';
+  const hayFiltros = Boolean(consulta) || Boolean(mes) || Boolean(cierre) || Boolean(abiertos) || tipo !== 'todos' || urgencia !== 'todas' || asignado !== 'todos';
 
   function mensajeVacio() {
     if (generales.length > 0) {
@@ -109,10 +118,10 @@ export default function Panel() {
         onCambio={(clave, valor) =>
           cambiarParam(clave, valor, clave === 'urgencia' ? 'todas' : 'todos')
         }
-        onLimpiar={() => limpiar(['q', 'tipo', 'urgencia', 'asignado', 'mes', 'cierre'])}
+        onLimpiar={() => limpiar(['q', 'tipo', 'urgencia', 'asignado', 'mes', 'cierre', 'abiertos'])}
       />
 
-      {(mes || cierre) && (
+      {(mes || cierre || abiertos) && (
         <div className="chips">
           {mes && (
             <span className="chip">
@@ -124,6 +133,12 @@ export default function Panel() {
             <span className="chip">
               Finalizados en {etiquetaMes(cierre)}
               <button aria-label="Quitar filtro de mes" onClick={() => limpiar(['cierre'])}>×</button>
+            </span>
+          )}
+          {abiertos && (
+            <span className="chip">
+              {abiertos === mesActual() ? 'Abiertos ahora' : `Abiertos al cierre de ${etiquetaMes(abiertos)}`}
+              <button aria-label="Quitar filtro de abiertos" onClick={() => limpiar(['abiertos'])}>×</button>
             </span>
           )}
         </div>

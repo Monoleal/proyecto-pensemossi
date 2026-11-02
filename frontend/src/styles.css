@@ -391,8 +391,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-tema { display: inline-flex; align-items: center; padding: 8px; }
 
 /* ---- Catálogo de "Nuevo ticket" ---- */
-:root { --icono-fondo: #e8eef4; }
-:root[data-tema='oscuro'] { --icono-fondo: #2d3748; }
+:root { --icono-fondo: #e8eef4; --kpi-verde: #15803d; --kpi-ambar: #b45309; }
+:root[data-tema='oscuro'] { --icono-fondo: #2d3748; --kpi-verde: #4ade80; --kpi-ambar: #fbbf24; }
 .catalogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
 .catalogo__tarjeta {
   display: flex;
@@ -577,3 +577,37 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3acb9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 option { background: var(--tarjeta); color: var(--texto); }
+
+/* ---- Tarjeta de ticket completa clicable (el número es el enlace y se estira sobre toda la tarjeta) ---- */
+.tarjeta--enlace { position: relative; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.tarjeta--enlace:hover { border-color: var(--acento); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1); transform: translateY(-1px); }
+.tarjeta__numero--enlace::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.tarjeta__numero--enlace:focus-visible { outline: none; }
+.tarjeta__numero--enlace:focus-visible::after { outline: 2px solid var(--acento); outline-offset: 2px; }
+.tarjeta--enlace .tarjeta__acciones { position: relative; z-index: 1; }
+.tarjeta--enlace:hover .tarjeta__numero--enlace { text-decoration: underline; }
+
+/* ---- Tarjetas del resumen: las clicables muestran color, flecha y reaccionan al mouse ---- */
+.kpi { position: relative; border-top: 3px solid var(--borde); }
+.kpi--enlace {
+  --kpi-color: var(--acento);
+  border-top-color: var(--kpi-color);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.kpi--enlace:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); border-color: var(--kpi-color); }
+.kpi__flecha {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--kpi-color);
+  background: color-mix(in srgb, var(--kpi-color) 16%, transparent);
+  transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+.kpi--enlace:hover .kpi__flecha { transform: translate(2px, -2px); background: var(--kpi-color); color: var(--tarjeta); }
+.kpi--enlace:focus-visible { outline: 2px solid var(--kpi-color); outline-offset: 2px; }

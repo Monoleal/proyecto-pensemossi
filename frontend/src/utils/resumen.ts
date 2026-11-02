@@ -13,16 +13,21 @@ export interface ResumenMes {
   porDia: { dia: number; creados: number; finalizados: number }[];
 }
 
-export function calcularResumen(tickets: Ticket[], mes: string): ResumenMes {
+// ¿El ticket seguía sin finalizar cuando terminó el mes? (si el mes es el actual, equivale a "abierto ahora")
+// La usan el resumen (para contar) y el panel (para listar), así ambos coinciden siempre.
+export function abiertoAlCierre(t: Ticket, mes: string): boolean {
   const finMes = inicioMes(sumarMeses(mes, 1)).getTime(); // primer instante del mes siguiente
+  return (
+    new Date(t.creado_en).getTime() < finMes &&
+    (t.finalizado_en === null || new Date(t.finalizado_en).getTime() >= finMes)
+  );
+}
+
+export function calcularResumen(tickets: Ticket[], mes: string): ResumenMes {
   const creadosMes = tickets.filter((t) => enMes(t.creado_en, mes));
   const finalizadosMes = tickets.filter((t) => enMes(t.finalizado_en, mes));
 
-  const abiertosAlCierre = tickets.filter(
-    (t) =>
-      new Date(t.creado_en).getTime() < finMes &&
-      (t.finalizado_en === null || new Date(t.finalizado_en).getTime() >= finMes)
-  ).length;
+  const abiertosAlCierre = tickets.filter((t) => abiertoAlCierre(t, mes)).length;
 
   const tiempos = finalizadosMes.map(
     (t) => new Date(t.finalizado_en as string).getTime() - new Date(t.creado_en).getTime()

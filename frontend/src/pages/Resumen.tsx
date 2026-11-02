@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { listarTodos } from '../api/tickets';
 import { BarrasDiarias, BarrasHorizontales, BarrasMeses, Leyenda } from '../components/GraficosResumen';
@@ -37,10 +37,16 @@ export default function Resumen() {
   }
 
   const esActual = mes === actual;
-  const tarjetas = [
-    { etiqueta: 'Creados', valor: String(resumen.creados), enlace: `/panel?mes=${mes}&estado=todos` },
-    { etiqueta: 'Finalizados', valor: String(resumen.finalizados), enlace: `/panel?cierre=${mes}&estado=finalizado` },
-    { etiqueta: esActual ? 'Abiertos ahora' : 'Abiertos al cierre', valor: String(resumen.abiertosAlCierre) },
+  // Las tres primeras llevan a la lista de tickets que las componen; la última es solo un dato
+  const tarjetas: { etiqueta: string; valor: string; enlace?: string; color?: string }[] = [
+    { etiqueta: 'Creados', valor: String(resumen.creados), enlace: `/panel?mes=${mes}&estado=todos`, color: 'var(--acento)' },
+    { etiqueta: 'Finalizados', valor: String(resumen.finalizados), enlace: `/panel?cierre=${mes}&estado=finalizado`, color: 'var(--kpi-verde)' },
+    {
+      etiqueta: esActual ? 'Abiertos ahora' : 'Abiertos al cierre',
+      valor: String(resumen.abiertosAlCierre),
+      enlace: `/panel?abiertos=${mes}&estado=todos`,
+      color: 'var(--kpi-ambar)',
+    },
     {
       etiqueta: 'Tiempo promedio de resolución',
       valor: resumen.tiempoPromedioMs === null ? '—' : duracionLegible(resumen.tiempoPromedioMs),
@@ -98,11 +104,21 @@ export default function Resumen() {
                 <>
                   <span className="kpi__valor">{t.valor}</span>
                   <span className="kpi__etiqueta">{t.etiqueta}</span>
-                  {t.enlace && <span className="kpi__ver">Ver tickets →</span>}
                 </>
               );
               return t.enlace ? (
-                <Link key={t.etiqueta} to={t.enlace} className="kpi kpi--enlace">
+                <Link
+                  key={t.etiqueta}
+                  to={t.enlace}
+                  className="kpi kpi--enlace"
+                  style={{ '--kpi-color': t.color } as CSSProperties}
+                  aria-label={`${t.etiqueta}: ${t.valor}. Ver los tickets`}
+                >
+                  <span className="kpi__flecha" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M7 17L17 7M8 7h9v9" />
+                    </svg>
+                  </span>
                   {contenido}
                 </Link>
               ) : (

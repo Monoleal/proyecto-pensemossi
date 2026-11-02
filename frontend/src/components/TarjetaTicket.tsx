@@ -14,7 +14,7 @@ interface Props {
 // Tarjeta reutilizada por "Mis tickets" y por el panel de administración
 export default function TarjetaTicket({ ticket: t, mostrarSolicitante, acciones }: Props) {
   return (
-    <li className="tarjeta">
+    <li className="tarjeta tarjeta--enlace">
       <div className="tarjeta__fila">
         <Link to={`/tickets/${t.id}`} className="tarjeta__numero tarjeta__numero--enlace">
           {numeroTicket(t.id)}
@@ -32,6 +32,7 @@ export default function TarjetaTicket({ ticket: t, mostrarSolicitante, acciones 
         {mostrarSolicitante && <> · Solicita: {nombreDe(t.solicitante)}</>}
         {t.asignado && <> · Lo atiende: {nombreDe(t.asignado)}</>}
       </p>
+      {/* Va por encima del enlace extendido para que sus botones sigan funcionando */}
       {acciones && <div className="tarjeta__acciones">{acciones}</div>}
     </li>
   );
