@@ -1,7 +1,6 @@
 import type { Perfil } from '../types/ticket';
-import type { PermisoApp, TipoCambioPersonal } from '../types/personal';
+import type { CambioCampo, Empleado, PermisoApp, TipoCambioPersonal } from '../types/personal';
 import { normalizar } from './busqueda';
-import type { Empleado } from '../types/personal';
 
 // ¿El usuario tiene este permiso del panel Personal? (el backend también lo exige)
 export const tienePermiso = (usuario: Perfil | null, permiso: PermisoApp): boolean =>
@@ -44,4 +43,26 @@ export function coincideEmpleado(e: Empleado, consulta: string): boolean {
     [e.nombre, e.ods, e.contrato, e.correo, formatoDia(e.fecha_ingreso)].filter(Boolean).join(' | ')
   );
   return palabras.every((p) => texto.includes(p));
+}
+
+// Valores del formulario de edición (todo como texto, tal como se escribe)
+export interface ValoresFormulario {
+  nombre: string;
+  ods: string;
+  contrato: string;
+  fecha_ingreso: string; // AAAA-MM-DD o vacío
+}
+
+// Qué campos cambiarían al guardar el formulario: es lo que se le muestra a quien confirma
+export function cambiosDeEdicion(e: Empleado, v: ValoresFormulario): CambioCampo[] {
+  const nuevo = {
+    nombre: v.nombre.trim(),
+    ods: v.ods.trim() || null,
+    contrato: v.contrato.trim() || null,
+    fecha_ingreso: v.fecha_ingreso || null,
+  };
+  const campos = ['nombre', 'ods', 'contrato', 'fecha_ingreso'] as const;
+  return campos.flatMap((campo) =>
+    (e[campo] ?? null) !== nuevo[campo] ? [{ campo, antes: e[campo] ?? null, despues: nuevo[campo] }] : []
+  );
 }

@@ -11,7 +11,7 @@ export interface Empleado {
   activo: boolean;
   retirado_en: string | null;
   creado_en: string;
-  actualizado_en: string;
+  actualizado_en: string; // "versión": se envía al editar para detectar ediciones simultáneas
 }
 
 export interface FilaPersonal {
@@ -20,6 +20,14 @@ export interface FilaPersonal {
   contrato: string | null;
   fecha_ingreso: string | null;
   correo: string;
+}
+
+// Lo que se envía al crear o editar una persona desde el formulario
+export interface DatosEmpleado {
+  nombre: string;
+  ods: string | null;
+  contrato: string | null;
+  fecha_ingreso: string | null;
 }
 
 export interface ErrorFila {
@@ -40,6 +48,7 @@ export interface DetalleCarga {
   nombre: string;
   correo: string;
   cambios: CambioCampo[];
+  manual: boolean; // su último cambio se hizo a mano: la carga lo sobrescribiría
 }
 
 export interface ResultadoCarga {
@@ -62,6 +71,7 @@ export interface PreviaCarga {
 export interface CambioPersonal {
   id: number;
   empleado_id: number;
+  carga_id: number | null; // null = edición hecha a mano en la plataforma
   tipo: TipoCambioPersonal;
   empleado_nombre: string;
   empleado_correo: string;

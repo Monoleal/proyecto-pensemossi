@@ -1,4 +1,5 @@
 import { db } from '../config/supabase.js';
+import type { DatosEmpleado, DatosNuevoEmpleado } from '../schemas/personal.schema.js';
 import type {
   CambioPersonal,
   Empleado,
@@ -9,8 +10,26 @@ import type {
 import type { UsuarioActual } from '../types/ticket.js';
 import { AppError } from '../utils/errores.js';
 import { leerExcelPersonal } from '../utils/excelPersonal.js';
+import { construirExcelPersonal } from '../utils/excelPersonalExport.js';
+import { coincideTexto } from '../utils/texto.js';
 
 const MAX_CAMBIOS_LISTADO = 100;
+
+// Las funciones SQL lanzan errores "esperados" (código P0001) con una pista en "hint";
+// aquí cada pista se convierte en el código HTTP que corresponde.
+const HTTP_POR_PISTA: Record<string, number> = {
+  conflicto: 409, // alguien más guardó antes (edición simultánea)
+  duplicado: 409,
+  retirado: 409,
+  sin_cambios: 409,
+  no_encontrado: 404,
+  invalido: 422,
+};
+
+function errorDeBd(error: { code?: string; message: string; hint?: string | null }): AppError {
+  if (error.code === 'P0001') return new AppError(HTTP_POR_PISTA[error.hint ?? ''] ?? 422, error.message);
+  return new AppError(500, error.message);
+}
 
 export async function listarEmpleados(): Promise<Empleado[]> {
   const { data, error } = await db()
@@ -21,6 +40,8 @@ export async function listarEmpleados(): Promise<Empleado[]> {
   if (error) throw new AppError(500, error.message);
   return data;
 }
+
+// ---------- Carga de Excel ----------
 
 // Llama a la función SQL (que hace todo o nada). Con aplicar=false solo simula.
 async function ejecutarCarga(
@@ -37,10 +58,7 @@ async function ejecutarCarga(
     p_retirar: retirar,
     p_aplicar: aplicar,
   });
-  if (error) {
-    // P0001 = error lanzado a propósito por la función (mensaje pensado para el usuario)
-    throw new AppError(error.code === 'P0001' ? 422 : 500, error.message);
-  }
+  if (error) throw errorDeBd(error);
   return data as ResultadoCarga;
 }
 
@@ -71,6 +89,97 @@ export async function aplicarCarga(
 ): Promise<ResultadoCarga> {
   return ejecutarCarga(usuario, nombreArchivo, filas, retirar, true);
 }
+
+// ---------- Edición desde la plataforma ----------
+
+export async function agregarEmpleado(
+  usuario: UsuarioActual,
+  d: DatosNuevoEmpleado
+): Promise<Empleado> {
+  const { data, error } = await db().rpc('personal_agregar', {
+    p_autor: usuario.id,
+    p_nombre: d.nombre,
+    p_ods: d.ods,
+    p_contrato: d.contrato,
+    p_fecha: d.fecha_ingreso,
+    p_correo: d.correo,
+  });
+  if (error) throw errorDeBd(error);
+  return data as Empleado;
+}
+
+// El correo no se envía: no es editable. "version" protege contra ediciones simultáneas.
+export async function editarEmpleado(
+  usuario: UsuarioActual,
+  id: number,
+  d: DatosEmpleado
+): Promise<Empleado> {
+  const { data, error } = await db().rpc('personal_editar', {
+    p_autor: usuario.id,
+    p_id: id,
+    p_version: d.version,
+    p_nombre: d.nombre,
+    p_ods: d.ods,
+    p_contrato: d.contrato,
+    p_fecha: d.fecha_ingreso,
+  });
+  if (error) throw errorDeBd(error);
+  return data as Empleado;
+}
+
+export async function cambiarEstadoEmpleado(
+  usuario: UsuarioActual,
+  id: number,
+  version: string,
+  activo: boolean
+): Promise<Empleado> {
+  const { data, error } = await db().rpc('personal_cambiar_estado', {
+    p_autor: usuario.id,
+    p_id: id,
+    p_version: version,
+    p_activo: activo,
+  });
+  if (error) throw errorDeBd(error);
+  return data as Empleado;
+}
+
+// ---------- Exportar a Excel ----------
+
+export type FiltroEstado = 'activos' | 'retirados' | 'todos';
+
+// Exporta con el mismo filtro de estado y búsqueda que ve el usuario en pantalla
+// y deja constancia de quién exportó, cuándo y cuántas filas.
+export async function exportarExcel(
+  usuario: UsuarioActual,
+  estado: FiltroEstado,
+  consulta: string
+): Promise<{ buffer: Buffer; filas: number; nombre: string }> {
+  const todos = await listarEmpleados();
+  const elegidos = todos.filter(
+    (e) =>
+      (estado === 'todos' || (estado === 'activos' ? e.activo : !e.activo)) &&
+      coincideTexto(
+        [e.nombre, e.ods, e.contrato, e.correo, e.fecha_ingreso].filter(Boolean).join(' | '),
+        consulta
+      )
+  );
+
+  const buffer = await construirExcelPersonal(elegidos);
+
+  // Si no se puede dejar constancia, no se entrega el archivo
+  const { error } = await db().from('personal_exportaciones').insert({
+    perfil_id: usuario.id,
+    estado,
+    consulta: consulta || null,
+    filas: elegidos.length,
+  });
+  if (error) throw new AppError(500, error.message);
+
+  const dia = new Date().toISOString().slice(0, 10);
+  return { buffer, filas: elegidos.length, nombre: `personal-${dia}.xlsx` };
+}
+
+// ---------- Novedades (punto rojo y panel lateral) ----------
 
 // Fecha desde la cual el usuario ya "vio" los cambios. La primera vez que consulta se
 // fija en este momento (no queremos que un observador nuevo vea todo el historial como novedad).

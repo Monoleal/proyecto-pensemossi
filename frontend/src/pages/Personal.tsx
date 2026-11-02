@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { listarCambiosPersonal, listarEmpleados, marcarCambiosVistos } from '../api/personal';
+import {
+  exportarExcel,
+  listarCambiosPersonal,
+  listarEmpleados,
+  marcarCambiosVistos,
+  reactivarEmpleado,
+  retirarEmpleado,
+} from '../api/personal';
+import DialogoConfirmacion from '../components/DialogoConfirmacion';
+import DialogoEmpleado from '../components/DialogoEmpleado';
 import GrupoOpciones from '../components/GrupoOpciones';
 import PanelCambiosPersonal from '../components/PanelCambiosPersonal';
+import { useNotificaciones } from '../context/NotificacionesContext';
 import { useNovedadesPersonal } from '../context/NovedadesPersonalContext';
 import { useSesion } from '../context/SesionContext';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
@@ -15,6 +25,7 @@ const SEGUNDOS_PARA_MARCAR = 8; // tiempo mirando el panel antes de darlo por vi
 
 export default function Personal() {
   const { usuario } = useSesion();
+  const { notificar } = useNotificaciones();
   const { sinLeer, refrescar } = useNovedadesPersonal();
   const [empleados, setEmpleados] = useState<Empleado[]>([]);
   const [cambios, setCambios] = useState<CambioPersonal[]>([]);
@@ -23,9 +34,18 @@ export default function Personal() {
   const [marcando, setMarcando] = useState(false);
   const [error, setError] = useState('');
 
+  // Agregar / editar (null = cerrado; { empleado: null } = agregar) y retirar / reactivar
+  const [formulario, setFormulario] = useState<{ empleado: Empleado | null } | null>(null);
+  const [cambioEstado, setCambioEstado] = useState<{ empleado: Empleado; activar: boolean } | null>(null);
+  const [procesando, setProcesando] = useState(false);
+  const [exportando, setExportando] = useState(false);
+
   // Los filtros viven en la URL, como en el resto de la plataforma
   const { params, consulta, texto, escribirTexto, cambiar, limpiar } = useFiltrosUrl();
-  const estado = valido(params.get('estado'), ['activos', 'retirados', 'todos'], 'activos');
+  const estado = valido(params.get('estado'), ['activos', 'retirados', 'todos'], 'activos') as
+    | 'activos'
+    | 'retirados'
+    | 'todos';
 
   const cargar = useCallback(async () => {
     try {
@@ -33,7 +53,6 @@ export default function Personal() {
       setEmpleados(lista);
       setCambios(registro.cambios);
       setVistoHasta(registro.visto_hasta);
-      setError('');
     } catch (e) {
       setError(mensajeDe(e));
     } finally {
@@ -74,8 +93,65 @@ export default function Personal() {
     return () => window.clearTimeout(t);
   }, [cargando, sinLeer, refrescar]);
 
+  // ---------- Agregar / editar ----------
+  function alGuardar(e: Empleado, modo: 'agregar' | 'editar') {
+    setFormulario(null);
+    setError('');
+    notificar(modo === 'agregar' ? `Se agregó a ${e.nombre}` : `Se guardaron los cambios de ${e.nombre}`);
+    cargar();
+  }
+
+  function alFallar(mensaje: string) {
+    setFormulario(null);
+    setError(mensaje);
+    cargar(); // se recargan los datos para que lo siguiente se haga sobre lo vigente
+  }
+
+  // ---------- Retirar / reactivar ----------
+  async function confirmarEstado() {
+    if (!cambioEstado) return;
+    const { empleado, activar } = cambioEstado;
+    setProcesando(true);
+    try {
+      await (activar ? reactivarEmpleado : retirarEmpleado)(empleado.id, empleado.actualizado_en);
+      setError('');
+      notificar(activar ? `Se reactivó a ${empleado.nombre}` : `Se retiró a ${empleado.nombre}`);
+    } catch (e) {
+      setError(mensajeDe(e));
+    } finally {
+      setCambioEstado(null);
+      setProcesando(false);
+      cargar();
+    }
+  }
+
+  // ---------- Exportar ----------
+  async function exportar(todo: boolean) {
+    setExportando(true);
+    setError('');
+    try {
+      const { blob, nombre } = await exportarExcel(todo ? 'todos' : estado, todo ? '' : consulta);
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = nombre;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notificar(`Se descargó ${nombre}`);
+    } catch (e) {
+      setError(mensajeDe(e));
+    } finally {
+      setExportando(false);
+    }
+  }
+
   if (!usuario) return null;
 
+  const puedeEditar = tienePermiso(usuario, 'personal_editar');
+  const puedeCargar = tienePermiso(usuario, 'personal_cargar');
+  const puedeExportar = tienePermiso(usuario, 'personal_exportar');
   const activos = empleados.filter((e) => e.activo).length;
   const retirados = empleados.length - activos;
   const visibles = empleados.filter(
@@ -88,10 +164,19 @@ export default function Personal() {
     <section className="personal">
       <div className="personal__cabecera">
         <h1>Personal</h1>
-        {tienePermiso(usuario, 'personal_cargar') && (
-          <Link to="/personal/carga" className="boton-enlace">
-            Cargar Excel
-          </Link>
+        {(puedeEditar || puedeCargar) && (
+          <div className="personal__acciones">
+            {puedeEditar && (
+              <button type="button" onClick={() => setFormulario({ empleado: null })}>
+                Agregar persona
+              </button>
+            )}
+            {puedeCargar && (
+              <Link to="/personal/carga" className="boton-enlace">
+                Cargar Excel
+              </Link>
+            )}
+          </div>
         )}
       </div>
       {error && <p className="error">{error}</p>}
@@ -129,15 +214,41 @@ export default function Personal() {
           ) : empleados.length === 0 ? (
             <p className="estado">
               Aún no hay personal cargado.
-              {tienePermiso(usuario, 'personal_cargar') && ' Usa «Cargar Excel» para empezar.'}
+              {puedeCargar && ' Usa «Cargar Excel» para empezar'}
+              {puedeCargar && puedeEditar && ' o «Agregar persona» para crear el primer registro'}
+              {puedeCargar && '.'}
             </p>
           ) : visibles.length === 0 ? (
             <p className="estado">Ninguna persona coincide con la búsqueda.</p>
           ) : (
             <>
-              <p className="resultados">
-                Mostrando {visibles.length} de {empleados.length} personas
-              </p>
+              <div className="personal__barra">
+                <p className="resultados">
+                  Mostrando {visibles.length} de {empleados.length} personas
+                </p>
+                {puedeExportar && (
+                  <div className="personal__exportar">
+                    <button
+                      type="button"
+                      className="btn-secundario boton-chico"
+                      onClick={() => exportar(false)}
+                      disabled={exportando}
+                      title="Exporta lo que ves ahora: el estado y la búsqueda elegidos"
+                    >
+                      {exportando ? 'Exportando...' : 'Exportar a Excel'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secundario boton-chico"
+                      onClick={() => exportar(true)}
+                      disabled={exportando}
+                      title="Todas las personas, activas y retiradas"
+                    >
+                      Exportar todo
+                    </button>
+                  </div>
+                )}
+              </div>
               <div className="tabla-contenedor">
                 <table className="tabla">
                   <thead>
@@ -147,6 +258,7 @@ export default function Personal() {
                       <th>Contrato</th>
                       <th>Fecha de ingreso</th>
                       <th>Correo</th>
+                      {puedeEditar && <th>Acciones</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -160,6 +272,41 @@ export default function Personal() {
                         <td>{e.contrato ?? '—'}</td>
                         <td>{formatoDia(e.fecha_ingreso)}</td>
                         <td>{e.correo}</td>
+                        {puedeEditar && (
+                          <td>
+                            <div className="tabla__acciones">
+                              {e.activo ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn-secundario boton-chico"
+                                    onClick={() => setFormulario({ empleado: e })}
+                                    aria-label={`Editar a ${e.nombre}`}
+                                  >
+                                    Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-secundario boton-chico"
+                                    onClick={() => setCambioEstado({ empleado: e, activar: false })}
+                                    aria-label={`Retirar a ${e.nombre}`}
+                                  >
+                                    Retirar
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="btn-secundario boton-chico"
+                                  onClick={() => setCambioEstado({ empleado: e, activar: true })}
+                                  aria-label={`Reactivar a ${e.nombre}`}
+                                >
+                                  Reactivar
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -178,6 +325,30 @@ export default function Personal() {
           onMarcarVistos={marcarVistos}
         />
       </div>
+
+      <DialogoEmpleado
+        abierto={formulario !== null}
+        empleado={formulario?.empleado ?? null}
+        onCerrar={() => setFormulario(null)}
+        onGuardado={alGuardar}
+        onFallo={alFallar}
+      />
+
+      <DialogoConfirmacion
+        abierto={cambioEstado !== null}
+        titulo={cambioEstado?.activar ? '¿Reactivar a esta persona?' : '¿Retirar a esta persona?'}
+        mensaje={
+          cambioEstado
+            ? cambioEstado.activar
+              ? `${cambioEstado.empleado.nombre} volverá a aparecer entre las personas activas. Los demás usuarios verán el cambio en el panel «Cambios recientes».`
+              : `${cambioEstado.empleado.nombre} dejará de aparecer entre las personas activas (sus datos se conservan y se puede reactivar). Los demás usuarios verán el cambio en el panel «Cambios recientes».`
+            : ''
+        }
+        textoConfirmar={cambioEstado?.activar ? 'Reactivar' : 'Retirar'}
+        ocupado={procesando}
+        onConfirmar={confirmarEstado}
+        onCancelar={() => setCambioEstado(null)}
+      />
     </section>
   );
 }

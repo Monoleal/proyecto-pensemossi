@@ -10,8 +10,6 @@ import { mensajeDe } from '../utils/formato';
 import { ETIQUETA_CAMBIO, ETIQUETA_CAMPO, valorCampo } from '../utils/personal';
 import '../styles-personal.css';
 
-const ETIQUETAS_COLUMNA: Record<string, string> = ETIQUETA_CAMPO;
-
 export default function PersonalCarga() {
   const navigate = useNavigate();
   const { notificar } = useNotificaciones();
@@ -70,6 +68,8 @@ export default function PersonalCarga() {
   const hayErrores = (previa?.errores.length ?? 0) > 0;
   const aCambiar = r ? r.nuevos + r.modificados + r.reactivados + r.retirados : 0;
   const puedeConfirmar = Boolean(r) && !hayErrores && aCambiar > 0 && !analizando;
+  // Personas cuyo último cambio fue una edición hecha a mano en la plataforma
+  const manuales = r ? r.detalle.filter((d) => d.manual).length : 0;
 
   return (
     <section className="carga">
@@ -103,7 +103,7 @@ export default function PersonalCarga() {
           <p className="carga__columnas">
             Columnas reconocidas:{' '}
             {Object.entries(previa.columnas)
-              .map(([campo, encabezado]) => `${ETIQUETAS_COLUMNA[campo] ?? campo} ← «${encabezado}»`)
+              .map(([campo, encabezado]) => `${ETIQUETA_CAMPO[campo] ?? campo} ← «${encabezado}»`)
               .join(' · ')}
             {previa.ignoradas.length > 0 && (
               <>
@@ -149,6 +149,17 @@ export default function PersonalCarga() {
                 <Resumen valor={r.sin_cambios} etiqueta="Sin cambios" />
               </div>
 
+              {manuales > 0 && (
+                <div className="carga__aviso" role="alert">
+                  <strong>
+                    Atención: {manuales} {manuales === 1 ? 'persona fue editada' : 'personas fueron editadas'} a
+                    mano en la plataforma.
+                  </strong>{' '}
+                  Esta carga sobrescribiría esos cambios (o retiraría a quienes se agregaron a mano y no están
+                  en el Excel). Revisa las filas marcadas «Editado a mano» antes de confirmar.
+                </div>
+              )}
+
               {r.detalle.length > 0 ? (
                 <div className="tabla-contenedor carga__detalle">
                   <table className="tabla">
@@ -166,7 +177,10 @@ export default function PersonalCarga() {
                           <td>
                             <span className={`cambio__tipo cambio__tipo--${d.tipo}`}>{ETIQUETA_CAMBIO[d.tipo]}</span>
                           </td>
-                          <td>{d.nombre}</td>
+                          <td>
+                            {d.nombre}
+                            {d.manual && <span className="etiqueta-manual">Editado a mano</span>}
+                          </td>
                           <td>{d.correo}</td>
                           <td>
                             {d.cambios.length === 0
@@ -205,7 +219,9 @@ export default function PersonalCarga() {
         titulo="¿Aplicar esta carga?"
         mensaje={
           r
-            ? `Se agregarán ${r.nuevos}, se modificarán ${r.modificados}, se reactivarán ${r.reactivados} y se retirarán ${r.retirados} personas. Los demás usuarios verán estos cambios en el panel.`
+            ? `Se agregarán ${r.nuevos}, se modificarán ${r.modificados}, se reactivarán ${r.reactivados} y se retirarán ${r.retirados} personas.${
+                manuales > 0 ? ` Ojo: ${manuales} de ellas fueron editadas a mano y se sobrescribirían.` : ''
+              } Los demás usuarios verán estos cambios en el panel.`
             : ''
         }
         textoConfirmar="Aplicar carga"

@@ -164,13 +164,13 @@ export async function leerExcelPersonal(archivo: Buffer): Promise<LecturaExcel> 
 }
 
 // Mismo esquema, para volver a validar las filas que el navegador envía al confirmar la carga
-export const filaPersonalSchema = filaSchema.extend({
-  fecha_ingreso: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida')
-    .refine((s) => {
-      const [a, m, d] = s.split('-').map(Number);
-      return fechaValida(a!, m!, d!) !== null; // descarta 2026-02-30
-    }, 'Fecha inválida')
-    .nullable(),
-});
+// Fecha AAAA-MM-DD real (descarta 2026-02-30)
+export const fechaIsoSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida')
+  .refine((s) => {
+    const [a, m, d] = s.split('-').map(Number);
+    return fechaValida(a!, m!, d!) !== null;
+  }, 'Fecha inválida');
+
+export const filaPersonalSchema = filaSchema.extend({ fecha_ingreso: fechaIsoSchema.nullable() });

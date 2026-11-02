@@ -62,7 +62,7 @@ export default function PanelCambiosPersonal({
                 </ul>
               )}
               <small className="cambio__meta">
-                {formatoFecha(c.creado_en)} · {nombreDe(c.autor)}
+                {formatoFecha(c.creado_en)} · {nombreDe(c.autor)} · {c.carga_id === null ? 'edición manual' : 'carga de Excel'}
               </small>
             </li>
           ))}

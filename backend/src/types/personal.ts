@@ -49,6 +49,7 @@ export interface DetalleCarga {
   nombre: string;
   correo: string;
   cambios: CambioCampo[];
+  manual: boolean; // su último cambio se hizo a mano: la carga lo sobrescribiría
 }
 
 export interface ResultadoCarga {

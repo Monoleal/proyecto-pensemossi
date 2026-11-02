@@ -106,3 +106,20 @@
 .carga__acciones { display: flex; justify-content: flex-end; gap: 8px; }
 .carga .kpis { margin-bottom: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 760px) { .carga .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Edición, acciones por fila y exportación */
+.personal__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.personal__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.personal__barra .resultados { margin: 0; }
+.personal__exportar { display: flex; flex-wrap: wrap; gap: 8px; }
+.boton-chico { padding: 4px 10px; font-size: 0.8rem; }
+.tabla__acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.dialogo--empleado { max-width: 520px; width: calc(100% - 32px); }
+.campo-empleado { display: grid; gap: 4px; margin-bottom: 12px; }
+.campo-empleado span { font-size: 0.85rem; font-weight: 600; }
+.campo-empleado input { width: 100%; box-sizing: border-box; }
+.campo-empleado input[readonly] { opacity: 0.7; cursor: not-allowed; }
+.campo-empleado small { color: var(--suave); }
+.resumen-cambios { margin: 8px 0 12px; padding-left: 20px; display: grid; gap: 4px; }
+.etiqueta-manual { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: var(--mod-fondo); color: var(--mod-texto); white-space: nowrap; }
+.carga__aviso { padding: 12px 16px; border: 1px solid var(--novedad); border-radius: 10px; background: color-mix(in srgb, var(--novedad) 8%, transparent); }
