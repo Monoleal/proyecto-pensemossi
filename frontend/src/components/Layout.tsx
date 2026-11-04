@@ -1,45 +1,76 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import BotonTema from './BotonTema';
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import BarraLateral from './BarraLateral';
+import IconoCatalogo from './IconosCatalogo';
 import Logo from './Logo';
 import { useSesion } from '../context/SesionContext';
 
-// Marco común de todas las páginas: cabecera con navegación + contenido (<Outlet />)
+const CLAVE = 'psi-menu-contraido';
+
+function leerContraida(): boolean {
+  try {
+    return localStorage.getItem(CLAVE) === '1';
+  } catch {
+    return false; // sin almacenamiento disponible: menú expandido
+  }
+}
+
+// Marco común: barra lateral + contenido (<Outlet />). En celular la barra es un cajón que se abre con el botón de menú.
 export default function Layout() {
-  const { usuario, salir } = useSesion();
-  const navigate = useNavigate();
+  const { usuario } = useSesion();
+  const [contraida, setContraida] = useState(leerContraida);
+  const [abiertaMovil, setAbiertaMovil] = useState(false);
+  const ubicacion = useLocation();
+
+  // Al navegar, se cierra el cajón del celular
+  useEffect(() => setAbiertaMovil(false), [ubicacion.pathname]);
+
+  // Esc cierra el cajón
+  useEffect(() => {
+    if (!abiertaMovil) return;
+    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && setAbiertaMovil(false);
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [abiertaMovil]);
+
   if (!usuario) return null;
 
+  const alternarContraida = () =>
+    setContraida((v) => {
+      try {
+        localStorage.setItem(CLAVE, v ? '0' : '1');
+      } catch {
+        /* sin almacenamiento: solo vale para esta sesión */
+      }
+      return !v;
+    });
+
   return (
-    <div className="marco">
-      <header className="cabecera">
-        <Link to="/" className="cabecera__titulo">
-          <Logo alt="Pensemos SI" className="cabecera__logo" />
-          <span className="cabecera__app">Tickets PSI</span>
-        </Link>
-        <nav className="cabecera__nav">
-          {usuario.rol === 'administracion' && <NavLink to="/panel">Panel</NavLink>}
-          {usuario.rol === 'administracion' && <NavLink to="/resumen">Resumen</NavLink>}
-          <NavLink to="/mis-tickets">Mis tickets</NavLink>
-          <NavLink to="/nuevo-ticket">Nuevo ticket</NavLink>
-        </nav>
-        <div className="cabecera__usuario">
-          <span>{usuario.nombre ?? usuario.correo}</span>
-          <small>{usuario.rol}</small>
-          <BotonTema />
+    <div className={`app${contraida ? ' app--contraida' : ''}`}>
+      <BarraLateral
+        contraida={contraida}
+        abiertaMovil={abiertaMovil}
+        alContraer={alternarContraida}
+        alCerrarMovil={() => setAbiertaMovil(false)}
+      />
+      {abiertaMovil && <div className="app__velo" onClick={() => setAbiertaMovil(false)} aria-hidden="true" />}
+      <div className="app__columna">
+        <header className="barra-movil">
           <button
-            className="btn-secundario"
-            onClick={() => {
-              salir();
-              navigate('/', { replace: true });
-            }}
+            className="btn-secundario barra__boton"
+            onClick={() => setAbiertaMovil(true)}
+            aria-label="Abrir menú"
+            aria-expanded={abiertaMovil}
+            aria-controls="barra-lateral"
           >
-            Salir
+            <IconoCatalogo nombre="menu" tamano={20} />
           </button>
-        </div>
-      </header>
-      <main className="contenido">
-        <Outlet />
-      </main>
+          <Logo alt="Pensemos SI" className="barra-movil__logo" />
+        </header>
+        <main className="contenido">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

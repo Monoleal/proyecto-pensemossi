@@ -76,20 +76,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .aviso { color: var(--suave); }
 
 /* Marco general */
-.cabecera {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: var(--tarjeta);
-  border-bottom: 1px solid var(--borde);
-}
-.cabecera__nav { display: flex; gap: 16px; flex: 1; }
-.cabecera__nav a { color: var(--suave); text-decoration: none; padding: 4px 0; }
-.cabecera__nav a.active { color: var(--acento); border-bottom: 2px solid var(--acento); }
-.cabecera__usuario { display: flex; align-items: center; gap: 8px; }
-.cabecera__usuario small { color: var(--suave); text-transform: uppercase; font-size: 0.7rem; }
-
 .contenido { max-width: 900px; margin: 24px auto; padding: 0 24px; }
 
 /* Selector de usuario de pruebas */
@@ -269,15 +255,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .advertencia ul { margin: 4px 0; padding-left: 20px; }
 
 /* Filtros del panel */
-.cabecera__titulo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.cabecera__logo { height: 40px; width: auto; display: block; }
-.cabecera__app {
-  font-weight: 700;
-  color: var(--acento);
-  padding-left: 12px;
-  border-left: 2px solid var(--borde);
-  white-space: nowrap;
-}
 
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filtros { align-items: flex-end; gap: 12px 16px; }
@@ -467,17 +444,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; background: var(--icono-fondo); color: var(--texto); border-radius: 999px; font-size: 0.85rem; }
 .chip button { background: none; color: var(--suave); padding: 0 6px; font-size: 1.1rem; line-height: 1; }
 
-/* Cabecera en pantallas pequeñas: el menú pasa a una segunda fila en vez de desbordar */
-.cabecera { flex-wrap: wrap; gap: 8px 24px; }
-.cabecera__nav { flex-wrap: wrap; }
-@media (max-width: 760px) {
-  .cabecera { padding: 10px 16px; }
-  .cabecera__nav { order: 3; flex-basis: 100%; }
-  .cabecera__usuario { margin-left: auto; }
-  .cabecera__usuario span { display: none; }
-  .contenido { padding: 0 16px; }
-}
-
 /* ---- Botones de navegación: volver y selector de mes ---- */
 .btn-volver {
   display: inline-flex;
@@ -611,3 +577,82 @@ option { background: var(--tarjeta); color: var(--texto); }
 }
 .kpi--enlace:hover .kpi__flecha { transform: translate(2px, -2px); background: var(--kpi-color); color: var(--tarjeta); }
 .kpi--enlace:focus-visible { outline: 2px solid var(--kpi-color); outline-offset: 2px; }
+
+/* ---- Menú lateral ----
+   Siempre azul corporativo. En modo oscuro es MÁS oscuro que el fondo de la página y lleva borde,
+   para que no se confunda con ella ni con las tarjetas. */
+:root { --barra-fondo: #243649; --barra-texto: #dbe5ef; --barra-suave: #8fa3b7; --barra-activo: rgba(255,255,255,0.14); --barra-hover: rgba(255,255,255,0.08); --barra-borde: rgba(255,255,255,0.12); --barra-ancho: 260px; }
+:root[data-tema='oscuro'] { --barra-fondo: #0d1218; --barra-borde: #2a3342; }
+
+.app { display: flex; min-height: 100vh; }
+.app__columna { flex: 1; min-width: 0; }
+
+.barra {
+  position: sticky; top: 0; align-self: flex-start; height: 100vh; width: var(--barra-ancho); flex-shrink: 0;
+  display: flex; flex-direction: column;
+  background: var(--barra-fondo); color: var(--barra-texto);
+  border-right: 1px solid var(--barra-borde);
+  transition: width 0.2s ease;
+}
+.barra--contraida { width: 72px; }
+
+.barra__marca { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--barra-borde); min-height: 72px; }
+.barra__logo { height: 34px; width: auto; display: block; }
+.barra__icono { display: none; width: 36px; height: 36px; object-fit: contain; margin: 0 auto; }
+.barra__app { font-weight: 700; font-size: 0.9rem; padding-left: 10px; border-left: 1px solid var(--barra-borde); white-space: nowrap; }
+
+.barra__nav { flex: 1; overflow-y: auto; padding: 12px 10px; scrollbar-width: thin; scrollbar-color: var(--barra-borde) transparent; }
+.barra__modulo-titulo { display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--barra-suave); }
+.barra__seccion-titulo { margin: 14px 10px 4px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--barra-suave); }
+.barra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+
+.barra__enlace { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 8px; color: var(--barra-texto); text-decoration: none; position: relative; }
+.barra__enlace svg { flex-shrink: 0; }
+.barra__enlace:hover { background: var(--barra-hover); }
+.barra__enlace.active { background: var(--barra-activo); font-weight: 600; }
+.barra__enlace.active::before { content: ''; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #93b9e0; }
+.barra__enlace:focus-visible, .barra button:focus-visible { outline: 2px solid #93b9e0; outline-offset: 2px; }
+.barra__enlace--pronto { opacity: 0.55; cursor: not-allowed; }
+.barra__enlace--pronto:hover { background: transparent; }
+.barra__pronto { margin-left: auto; font-size: 0.65rem; font-style: normal; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--barra-borde); color: var(--barra-suave); }
+
+.barra__pie { padding: 12px; border-top: 1px solid var(--barra-borde); display: grid; gap: 10px; }
+.barra__usuario { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.barra__avatar { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--barra-activo); font-weight: 700; }
+.barra__datos { display: grid; min-width: 0; }
+.barra__datos strong { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra__datos small { color: var(--barra-suave); text-transform: uppercase; font-size: 0.65rem; }
+.barra__acciones { display: flex; gap: 6px; }
+.barra .btn-secundario { color: var(--barra-texto); border-color: var(--barra-borde); display: inline-flex; align-items: center; justify-content: center; }
+.barra .btn-secundario:hover { background: var(--barra-hover); opacity: 1; }
+.barra__contraer { margin-left: auto; }
+.barra__contraer svg { transition: transform 0.2s; }
+.barra--contraida .barra__contraer svg { transform: rotate(180deg); }
+
+/* Contraída: solo iconos */
+.barra--contraida .barra__logo, .barra--contraida .barra__app, .barra--contraida .barra__texto,
+.barra--contraida .barra__pronto, .barra--contraida .barra__datos, .barra--contraida .barra__modulo-titulo span { display: none; }
+.barra--contraida .barra__icono { display: block; }
+.barra--contraida .barra__marca { padding: 18px 0 14px; justify-content: center; }
+.barra--contraida .barra__seccion-titulo { height: 1px; margin: 10px 14px; background: var(--barra-borde); font-size: 0; }
+.barra--contraida .barra__enlace, .barra--contraida .barra__modulo-titulo { justify-content: center; }
+.barra--contraida .barra__usuario { justify-content: center; }
+.barra--contraida .barra__acciones { flex-direction: column; align-items: center; }
+.barra--contraida .barra__acciones .btn-secundario { width: 40px; }
+.barra--contraida .barra__contraer { margin-left: 0; }
+
+/* Barra superior y cajón en celular */
+.barra-movil { display: none; }
+.app__velo { display: none; }
+@media (max-width: 860px) {
+  .barra { position: fixed; z-index: 40; left: 0; top: 0; width: min(280px, 85vw); transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: none; }
+  .barra--abierta { transform: none; box-shadow: 0 0 30px rgba(0,0,0,0.4); }
+  .barra--contraida { width: min(280px, 85vw); }
+  .barra .barra__contraer { display: none; }
+  .app__velo { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,0.5); }
+  .barra-movil { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--tarjeta); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 20; }
+  .barra-movil .barra__boton { color: var(--texto); }
+  .barra-movil__logo { height: 30px; width: auto; }
+  .contenido { padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .barra, .barra__contraer svg { transition: none; } }
