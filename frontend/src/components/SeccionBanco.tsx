@@ -21,6 +21,7 @@ export default function SeccionBanco({ ticket, usuario, pasos, onActualizado }: 
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [abierto, setAbierto] = useState(false); // diálogo de agregar/editar
+  const [confirmar, setConfirmar] = useState<'editar' | 'retirar' | 'reactivar' | null>(null); // aviso previo
   const [resumen, setResumen] = useState('');
   const [etiquetas, setEtiquetas] = useState<string[]>([]);
 
@@ -63,8 +64,10 @@ export default function SeccionBanco({ ticket, usuario, pasos, onActualizado }: 
       await cargar();
       await onActualizado(); // el historial muestra el nuevo evento
       setAbierto(false);
+      setConfirmar(null);
     } catch (e) {
       setError(mensajeDe(e));
+      setConfirmar(null); // se vuelve al diálogo (o a la sección) para que se vea el error
     } finally {
       setOcupado(false);
     }
@@ -105,7 +108,7 @@ export default function SeccionBanco({ ticket, usuario, pasos, onActualizado }: 
             <button
               className="btn-secundario"
               disabled={ocupado}
-              onClick={() => ejecutar(() => editarEntradaBanco(entrada.id, { activo: !entrada.activo }))}
+              onClick={() => setConfirmar(entrada.activo ? 'retirar' : 'reactivar')}
             >
               {entrada.activo ? 'Retirar del banco' : 'Reactivar'}
             </button>
@@ -123,16 +126,44 @@ export default function SeccionBanco({ ticket, usuario, pasos, onActualizado }: 
         confirmarDeshabilitado={incompleto}
         onCancelar={() => setAbierto(false)}
         onConfirmar={() =>
-          ejecutar(() =>
-            entrada
-              ? editarEntradaBanco(entrada.id, { resumen, etiquetas })
-              : guardarEnBanco(ticket.id, { resumen, etiquetas }, false)
-          )
+          // Agregar es seguro y se hace directo; editar una entrada existente pide confirmar antes
+          entrada
+            ? setConfirmar('editar')
+            : ejecutar(() => guardarEnBanco(ticket.id, { resumen, etiquetas }, false))
         }
       >
         <CamposBanco resumen={resumen} etiquetas={etiquetas} onResumen={setResumen} onEtiquetas={setEtiquetas} deshabilitado={ocupado} />
         {error && <p className="error">{error}</p>}
       </DialogoConfirmacion>
+
+      {/* Aviso previo: evita retirar o modificar una entrada por error */}
+      <DialogoConfirmacion
+        abierto={confirmar !== null}
+        titulo={
+          confirmar === 'retirar'
+            ? '¿Retirar esta entrada del banco?'
+            : confirmar === 'reactivar'
+              ? '¿Reactivar esta entrada?'
+              : '¿Guardar los cambios?'
+        }
+        mensaje={
+          confirmar === 'retirar'
+            ? 'Dejará de aparecer en las consultas del banco. No se borra: podrás reactivarla cuando quieras.'
+            : confirmar === 'reactivar'
+              ? 'Volverá a aparecer en las consultas del banco.'
+              : 'Se reemplazarán la solución y las etiquetas actuales de esta entrada por las que escribiste.'
+        }
+        textoConfirmar={
+          confirmar === 'retirar' ? 'Sí, retirar' : confirmar === 'reactivar' ? 'Sí, reactivar' : 'Sí, guardar cambios'
+        }
+        ocupado={ocupado}
+        onCancelar={() => setConfirmar(null)}
+        onConfirmar={() => {
+          if (!entrada || !confirmar) return;
+          if (confirmar === 'editar') return ejecutar(() => editarEntradaBanco(entrada.id, { resumen, etiquetas }));
+          return ejecutar(() => editarEntradaBanco(entrada.id, { activo: confirmar === 'reactivar' }));
+        }}
+      />
     </section>
   );
 }
