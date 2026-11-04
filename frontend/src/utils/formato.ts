@@ -11,8 +11,9 @@ export const ETIQUETA_ESTADO: Record<EstadoTicket, string> = {
 };
 
 export const ETIQUETA_TIPO: Record<TipoTicket, string> = {
-  administrativo: 'Administrativo',
-  tecnico: 'Técnico',
+  solicitud: 'Solicitud',
+  requerimiento: 'Requerimiento',
+  incidente: 'Incidente',
 };
 
 export const ETIQUETA_URGENCIA: Record<Urgencia, string> = {

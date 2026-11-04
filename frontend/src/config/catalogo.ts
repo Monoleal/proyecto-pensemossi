@@ -23,24 +23,24 @@ export interface OpcionCatalogo {
 
 export const CATALOGO: OpcionCatalogo[] = [
   {
-    id: 'usuarios',
-    titulo: 'Creación de usuarios',
-    descripcion: 'Solicita la creación o actualización de usuarios, ODS y contratos.',
+    id: 'solicitudes',
+    titulo: 'Solicitudes',
+    descripcion: 'Creación o actualización de usuarios, ODS y contratos.',
     icono: 'usuario-mas',
-    tipo: 'administrativo',
+    tipo: 'solicitud',
   },
   {
-    id: 'accesos',
-    titulo: 'Aplicaciones y accesos',
-    descripcion: 'Problemas para entrar a una aplicación, permisos, contraseñas o accesos.',
+    id: 'requerimientos',
+    titulo: 'Requerimientos',
+    descripcion: 'Necesito algo nuevo: una aplicación, un acceso, permisos o contraseñas.',
     icono: 'llave',
-    tipo: 'tecnico',
+    tipo: 'requerimiento',
   },
   {
-    id: 'equipos',
-    titulo: 'Equipos y periféricos',
-    descripcion: 'Fallas o requerimientos de computadores, impresoras, pantallas y otros equipos.',
+    id: 'incidentes',
+    titulo: 'Incidentes',
+    descripcion: 'Algo dejó de funcionar: fallas, daños o cambios en equipos y periféricos.',
     icono: 'monitor',
-    tipo: 'tecnico',
+    tipo: 'incidente',
   },
 ];

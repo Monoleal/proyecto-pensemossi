@@ -33,39 +33,59 @@ export interface FormularioDef {
   titulo: (valores: Record<string, string>) => string;
 }
 
+// Campos que comparten Requerimientos e Incidentes (urgencia y descripción)
+const CAMPO_URGENCIA: CampoDef = {
+  clave: 'urgencia',
+  etiqueta: 'Urgencia',
+  tipo: 'seleccion',
+  destino: 'urgencia',
+  ayuda:
+    'Elige según el impacto real. El equipo de administración revisará la urgencia y puede ajustarla si es necesario.',
+  opciones: [
+    { valor: 'baja', etiqueta: 'Baja — puede esperar' },
+    { valor: 'media', etiqueta: 'Media — afecta mi trabajo, pero puedo continuar' },
+    { valor: 'alta', etiqueta: 'Alta — no puedo trabajar o afecta a varias personas' },
+  ],
+};
+const CAMPO_DESCRIPCION: CampoDef = {
+  clave: 'descripcion',
+  etiqueta: 'Descripción',
+  tipo: 'textoLargo',
+  destino: 'descripcion',
+};
+
 export const FORMULARIOS: FormularioDef[] = [
   {
-    tipo: 'administrativo',
-    nombre: 'Administrativo',
+    tipo: 'solicitud',
+    nombre: 'Solicitudes',
     descripcion: 'Creación o actualización de usuarios, ODS, contratos, etc.',
     campos: [
       { clave: 'ods', etiqueta: 'ODS', tipo: 'texto', maxLongitud: 100, sugerencias: true },
       { clave: 'cw', etiqueta: 'CW', tipo: 'texto', maxLongitud: 100, sugerencias: true },
-      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'textoLargo', destino: 'descripcion' },
+      CAMPO_DESCRIPCION,
     ],
     titulo: (v) => `ODS ${v.ods} · CW ${v.cw}`,
   },
   {
-    tipo: 'tecnico',
-    nombre: 'Técnico',
-    descripcion: 'Soporte y requerimientos técnicos.',
+    tipo: 'requerimiento',
+    nombre: 'Requerimientos',
+    descripcion: 'Pedir algo nuevo: aplicaciones, accesos, permisos.',
     campos: [
       { clave: 'requerimiento', etiqueta: 'Requerimiento', tipo: 'texto', maxLongitud: 150 },
-      {
-        clave: 'urgencia',
-        etiqueta: 'Urgencia',
-        tipo: 'seleccion',
-        destino: 'urgencia',
-        ayuda:
-          'Elige según el impacto real. El equipo de administración revisará la urgencia y puede ajustarla si es necesario.',
-        opciones: [
-          { valor: 'baja', etiqueta: 'Baja — puede esperar' },
-          { valor: 'media', etiqueta: 'Media — afecta mi trabajo, pero puedo continuar' },
-          { valor: 'alta', etiqueta: 'Alta — no puedo trabajar o afecta a varias personas' },
-        ],
-      },
-      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'textoLargo', destino: 'descripcion' },
+      CAMPO_URGENCIA,
+      CAMPO_DESCRIPCION,
     ],
     titulo: (v) => v.requerimiento,
+  },
+  {
+    tipo: 'incidente',
+    nombre: 'Incidentes',
+    descripcion: 'Algo que dejó de funcionar: equipos, daños o cambios.',
+    campos: [
+      { clave: 'incidente', etiqueta: 'Incidente', tipo: 'texto', maxLongitud: 150 },
+      CAMPO_URGENCIA,
+      CAMPO_DESCRIPCION,
+    ],
+    titulo: (v) => v.incidente,
   },
 ];

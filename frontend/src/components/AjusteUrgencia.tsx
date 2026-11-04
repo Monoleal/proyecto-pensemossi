@@ -10,14 +10,14 @@ interface Props {
   onActualizado: () => Promise<void>;
 }
 
-// Permite a cualquier administrador corregir la urgencia de un ticket técnico abierto.
+// Permite a cualquier administrador corregir la urgencia de un ticket abierto que tenga urgencia.
 // Quien lo creó solo propone una urgencia; la decisión final es de administración.
 export default function AjusteUrgencia({ ticket, usuario, onActualizado }: Props) {
   const { notificar } = useNotificaciones();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
 
-  if (usuario.rol !== 'administracion' || ticket.tipo !== 'tecnico' || !ticket.urgencia) return null;
+  if (usuario.rol !== 'administracion' || !ticket.urgencia) return null;
   if (ticket.estado === 'finalizado') return null;
 
   async function cambiar(nueva: Urgencia) {

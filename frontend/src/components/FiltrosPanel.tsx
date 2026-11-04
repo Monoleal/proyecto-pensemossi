@@ -40,8 +40,9 @@ export default function FiltrosPanel({
         onCambio={(v) => onCambio('tipo', v)}
         opciones={[
           { valor: 'todos', etiqueta: 'Todos' },
-          { valor: 'administrativo', etiqueta: 'Administrativo' },
-          { valor: 'tecnico', etiqueta: 'Técnico' },
+          { valor: 'solicitud', etiqueta: 'Solicitudes' },
+          { valor: 'requerimiento', etiqueta: 'Requerimientos' },
+          { valor: 'incidente', etiqueta: 'Incidentes' },
         ]}
       />
 

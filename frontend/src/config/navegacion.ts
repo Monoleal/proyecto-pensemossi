@@ -41,7 +41,7 @@ export const MODULOS: ModuloMenu[] = [
         ],
       },
       {
-        titulo: 'Solicitudes',
+        titulo: 'Mis gestiones',
         opciones: [
           { etiqueta: 'Crear ticket', ruta: '/nuevo-ticket', icono: 'mas', roles: TODOS },
           { etiqueta: 'Mis tickets', ruta: '/mis-tickets', icono: 'lista', roles: TODOS },

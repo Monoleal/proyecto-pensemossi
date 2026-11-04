@@ -1,4 +1,4 @@
-import type { Ticket, Urgencia } from '../types/ticket';
+import type { Ticket, TipoTicket, Urgencia } from '../types/ticket';
 import { claveMes, diasDelMes, enMes, inicioMes, sumarMeses } from './fechas';
 import { nombreDe } from './formato';
 
@@ -7,8 +7,8 @@ export interface ResumenMes {
   finalizados: number;
   abiertosAlCierre: number; // tickets sin finalizar cuando terminó el mes (o ahora, si es el mes actual)
   tiempoPromedioMs: number | null; // creación -> finalización, de los finalizados en el mes
-  porTipo: { administrativo: number; tecnico: number }; // de los creados en el mes
-  porUrgencia: Record<Urgencia, number>; // técnicos creados en el mes
+  porTipo: Record<TipoTicket, number>; // de los creados en el mes
+  porUrgencia: Record<Urgencia, number>; // requerimientos e incidentes creados en el mes
   porAdministrador: { nombre: string; finalizados: number }[]; // finalizados en el mes
   porDia: { dia: number; creados: number; finalizados: number }[];
 }
@@ -55,8 +55,9 @@ export function calcularResumen(tickets: Ticket[], mes: string): ResumenMes {
     abiertosAlCierre,
     tiempoPromedioMs,
     porTipo: {
-      administrativo: creadosMes.filter((t) => t.tipo === 'administrativo').length,
-      tecnico: creadosMes.filter((t) => t.tipo === 'tecnico').length,
+      solicitud: creadosMes.filter((t) => t.tipo === 'solicitud').length,
+      requerimiento: creadosMes.filter((t) => t.tipo === 'requerimiento').length,
+      incidente: creadosMes.filter((t) => t.tipo === 'incidente').length,
     },
     porUrgencia,
     porAdministrador: [...porAdmin.entries()]

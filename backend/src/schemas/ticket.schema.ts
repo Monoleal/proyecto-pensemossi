@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { TIPOS_TICKET } from '../types/ticket.js';
 
 // El detalle de cada formulario (campos, obligatorios...) está en
 // config/formularios.ts y se valida en schemas/formulario.schema.ts
 export const crearTicketSchema = z.object({
-  tipo: z.enum(['administrativo', 'tecnico']),
+  tipo: z.enum(TIPOS_TICKET),
   valores: z.record(z.unknown()),
 });
 
@@ -27,7 +28,7 @@ export const nuevoPasoSchema = z.object({
 
 export const usuarioIdSchema = z.string().uuid('El id de usuario no es válido');
 
-export const tipoTicketSchema = z.object({ tipo: z.enum(['administrativo', 'tecnico']) });
+export const tipoTicketSchema = z.object({ tipo: z.enum(TIPOS_TICKET) });
 
 export const nuevoComentarioSchema = z.object({
   texto: z.string().trim().min(1, 'Escribe un comentario').max(2000, 'Máximo 2000 caracteres'),

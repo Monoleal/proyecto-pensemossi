@@ -204,8 +204,9 @@ export async function cambiarUrgencia(
   nueva: Urgencia
 ): Promise<Ticket> {
   const ticket = await obtenerTicket(id);
-  if (ticket.tipo !== 'tecnico' || !ticket.urgencia) {
-    throw new AppError(409, 'Solo los tickets técnicos tienen urgencia');
+  // Solo requerimientos e incidentes tienen urgencia (las solicitudes no)
+  if (!ticket.urgencia) {
+    throw new AppError(409, 'Este tipo de ticket no tiene urgencia');
   }
   if (ticket.estado === 'finalizado') throw new AppError(409, 'El ticket ya está finalizado');
   if (ticket.urgencia === nueva) {

@@ -6,7 +6,7 @@ import TarjetaTicket from '../components/TarjetaTicket';
 import { useNotificaciones } from '../context/NotificacionesContext';
 import { useSesion } from '../context/SesionContext';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
-import type { EstadoTicket, Ticket } from '../types/ticket';
+import { TIPOS_TICKET, type EstadoTicket, type Ticket } from '../types/ticket';
 import { coincide } from '../utils/busqueda';
 import { enMes, etiquetaMes, mesValido } from '../utils/fechas';
 import { ETIQUETA_ESTADO, mensajeDe, numeroTicket } from '../utils/formato';
@@ -26,7 +26,7 @@ export default function Panel() {
   // Los filtros viven en la URL (ver hooks/useFiltrosUrl.ts)
   const { params, consulta, texto, escribirTexto, cambiar: cambiarParam, limpiar } = useFiltrosUrl();
   const estado = valido(params.get('estado'), ['todos', ...ESTADOS], 'creado'); // arranca en lo pendiente
-  const tipo = valido(params.get('tipo'), ['todos', 'administrativo', 'tecnico'], 'todos');
+  const tipo = valido(params.get('tipo'), ['todos', ...TIPOS_TICKET], 'todos');
   const urgencia = valido(params.get('urgencia'), ['todas', 'alta', 'media', 'baja'], 'todas');
   const asignado = valido(params.get('asignado'), ['todos', 'mios', 'sin_asignar'], 'todos');
 

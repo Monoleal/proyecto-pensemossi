@@ -1,5 +1,6 @@
 export type Rol = 'solicitante' | 'administracion';
-export type TipoTicket = 'administrativo' | 'tecnico';
+export const TIPOS_TICKET = ['solicitud', 'requerimiento', 'incidente'] as const;
+export type TipoTicket = (typeof TIPOS_TICKET)[number];
 export type EstadoTicket = 'creado' | 'asignado' | 'en_proceso' | 'finalizado';
 export type Urgencia = 'baja' | 'media' | 'alta';
 export type TipoEvento = 'creacion' | 'cambio_estado' | 'asignacion' | 'paso' | 'comentario' | 'adjunto' | 'cambio_urgencia' | 'banco_conocimiento';

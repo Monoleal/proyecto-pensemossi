@@ -40,7 +40,7 @@ export default function NuevoTicket() {
       ) : elegida && formulario ? (
         <>
           <div className="solicitud-elegida">
-            <BotonVolver onClick={() => setParams({})}>Cambiar solicitud</BotonVolver>
+            <BotonVolver onClick={() => setParams({})}>Cambiar tipo</BotonVolver>
             <span className="solicitud-elegida__titulo">
               <span className="catalogo__icono catalogo__icono--chico">
                 <IconoCatalogo nombre={elegida.icono} tamano={18} />
@@ -53,7 +53,7 @@ export default function NuevoTicket() {
         </>
       ) : (
         <>
-          <p className="aviso">¿Qué necesitas solicitar? Elige una opción para continuar.</p>
+          <p className="aviso">¿Qué necesitas? Elige el tipo de ticket para continuar.</p>
           <div className="catalogo">
             {opciones.map((o) => (
               <button
@@ -67,11 +67,11 @@ export default function NuevoTicket() {
                 </span>
                 <strong className="catalogo__titulo">{o.titulo}</strong>
                 <span className="catalogo__descripcion">{o.descripcion}</span>
-                <span className="catalogo__tipo">Ticket {ETIQUETA_TIPO[o.tipo].toLowerCase()}</span>
+                <span className="catalogo__tipo">{ETIQUETA_TIPO[o.tipo]}</span>
               </button>
             ))}
           </div>
-          {opciones.length === 0 && <p className="estado">No hay tipos de solicitud disponibles.</p>}
+          {opciones.length === 0 && <p className="estado">No hay tipos de ticket disponibles.</p>}
         </>
       )}
     </section>

@@ -148,16 +148,17 @@ export default function Resumen() {
               <BarrasHorizontales
                 vacio="Sin tickets creados este mes."
                 filas={[
-                  { etiqueta: 'Administrativo', valor: resumen.porTipo.administrativo },
-                  { etiqueta: 'Técnico', valor: resumen.porTipo.tecnico },
+                  { etiqueta: 'Solicitudes', valor: resumen.porTipo.solicitud },
+                  { etiqueta: 'Requerimientos', valor: resumen.porTipo.requerimiento },
+                  { etiqueta: 'Incidentes', valor: resumen.porTipo.incidente },
                 ]}
               />
             </section>
 
             <section className="grafico">
-              <h2>Urgencia (técnicos creados)</h2>
+              <h2>Urgencia (requerimientos e incidentes)</h2>
               <BarrasHorizontales
-                vacio="Sin tickets técnicos este mes."
+                vacio="Sin requerimientos ni incidentes este mes."
                 filas={[
                   { etiqueta: 'Alta', valor: resumen.porUrgencia.alta, color: 'var(--urgencia-alta)' },
                   { etiqueta: 'Media', valor: resumen.porUrgencia.media, color: 'var(--urgencia-media)' },
