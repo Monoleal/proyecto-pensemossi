@@ -596,13 +596,12 @@ option { background: var(--tarjeta); color: var(--texto); }
 }
 .barra--contraida { width: 72px; }
 
-.barra__marca { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--barra-borde); min-height: 72px; }
-.barra__logo { height: 34px; width: auto; display: block; }
+.barra__marca { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--barra-borde); min-height: 72px; }
+.barra__logo { width: 100%; max-width: 220px; height: auto; max-height: 52px; object-fit: contain; display: block; margin: 0 auto; }
 .barra__icono { display: none; width: 36px; height: 36px; object-fit: contain; margin: 0 auto; }
-.barra__app { font-weight: 700; font-size: 0.9rem; padding-left: 10px; border-left: 1px solid var(--barra-borde); white-space: nowrap; }
 
 .barra__nav { flex: 1; overflow-y: auto; padding: 12px 10px; scrollbar-width: thin; scrollbar-color: var(--barra-borde) transparent; }
-.barra__modulo-titulo { display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--barra-suave); }
+.barra__modulo-titulo { width: 100%; background: none; border: none; text-align: left; cursor: pointer; border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--barra-suave); }
 .barra__seccion-titulo { margin: 14px 10px 4px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--barra-suave); }
 .barra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 
@@ -630,7 +629,7 @@ option { background: var(--tarjeta); color: var(--texto); }
 .barra--contraida .barra__contraer svg { transform: rotate(180deg); }
 
 /* Contraída: solo iconos */
-.barra--contraida .barra__logo, .barra--contraida .barra__app, .barra--contraida .barra__texto,
+.barra--contraida .barra__logo, .barra--contraida .barra__texto,
 .barra--contraida .barra__pronto, .barra--contraida .barra__datos, .barra--contraida .barra__modulo-titulo span { display: none; }
 .barra--contraida .barra__icono { display: block; }
 .barra--contraida .barra__marca { padding: 18px 0 14px; justify-content: center; }
@@ -656,3 +655,57 @@ option { background: var(--tarjeta); color: var(--texto); }
   .contenido { padding: 0 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .barra, .barra__contraer svg { transition: none; } }
+
+/* Módulo plegable: la flecha gira al esconder sus opciones */
+.barra__modulo-titulo:hover { background: var(--barra-hover); opacity: 1; color: var(--barra-texto); }
+.barra__modulo-titulo span { flex: 1; }
+.barra__flecha { transition: transform 0.2s; }
+.barra__modulo-titulo[aria-expanded='false'] .barra__flecha { transform: rotate(-90deg); }
+.barra--contraida .barra__flecha { display: none; }
+.barra [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .barra__flecha { transition: none; } }
+
+/* ---- Banco de conocimiento ---- */
+.dialogo--ancho { max-width: 580px; }
+.casilla { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--borde); border-radius: 10px; cursor: pointer; background: var(--campo); }
+.casilla input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primario); flex-shrink: 0; }
+.casilla span { display: grid; gap: 2px; font-weight: 600; }
+.casilla small { color: var(--suave); font-weight: 400; }
+.banco-campos { display: grid; gap: 12px; }
+.banco-campos label, .banco-campos__titulo { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+.banco-campos textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; font-weight: 400; background: var(--campo); color: var(--texto); resize: vertical; }
+.etiquetas { display: grid; gap: 4px; }
+.etiquetas small { color: var(--suave); font-weight: 400; }
+.etiquetas__caja { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--campo); }
+.etiquetas__caja:focus-within { border-color: var(--acento); }
+.etiquetas__caja input { flex: 1; min-width: 120px; border: none; outline: none; background: transparent; color: var(--texto); font: inherit; padding: 4px; }
+.etiqueta { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--icono-fondo); color: var(--acento); border: 1px solid transparent; text-decoration: none; line-height: 1.5; }
+.etiqueta--editable { padding-right: 4px; }
+.etiqueta--editable button { background: none; color: var(--suave); padding: 0 6px; font-size: 1.1rem; line-height: 1; }
+.etiqueta--filtro { cursor: pointer; font: inherit; font-size: 0.85rem; font-weight: 600; }
+.etiqueta--filtro:hover { border-color: var(--acento); opacity: 1; }
+.etiqueta--filtro span { font-weight: 400; color: var(--suave); }
+.etiqueta--activa { background: var(--primario); color: #fff; }
+.etiqueta--activa span { color: #fff; opacity: 0.8; }
+.banco__intro { margin: -8px 0 16px; }
+.banco__etiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.banco-seccion { display: grid; gap: 12px; justify-items: start; padding: 16px; margin-top: 16px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+.banco-seccion h2 { margin: 0; }
+.banco-entrada { display: grid; gap: 8px; }
+.banco-entrada--retirada { opacity: 0.7; }
+.banco-entrada__titulo { margin: 0; font-size: 1.05rem; }
+.banco-entrada__resumen { margin: 0; white-space: pre-wrap; }
+.banco-entrada__etiquetas { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.banco-entrada__acciones { display: flex; gap: 8px; }
+.tarjetas > .banco-entrada { list-style: none; }
+.banco-entrada .tarjeta__cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* ---- Botón "Limpiar filtros" visible ---- */
+.btn-limpiar { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--icono-fondo); color: var(--acento); border: 1px solid var(--acento); font-weight: 600; font-size: 0.9rem; transition: background 0.15s, color 0.15s; }
+.btn-limpiar:hover { opacity: 1; background: var(--primario); color: #fff; }
+.btn-limpiar:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.filtros .btn-limpiar { align-self: flex-end; }
+
+/* Entradas del banco: toda la tarjeta abre el ticket; las #etiquetas siguen siendo botones propios */
+.banco-entrada.tarjeta--enlace .banco-entrada__etiquetas { position: relative; z-index: 1; pointer-events: none; }
+.banco-entrada.tarjeta--enlace .banco-entrada__etiquetas .etiqueta { pointer-events: auto; }

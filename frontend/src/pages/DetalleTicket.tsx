@@ -9,6 +9,7 @@ import GaleriaAdjuntos from '../components/GaleriaAdjuntos';
 import InsigniaEstado from '../components/InsigniaEstado';
 import InsigniaUrgencia from '../components/InsigniaUrgencia';
 import LineaTiempo from '../components/LineaTiempo';
+import SeccionBanco from '../components/SeccionBanco';
 import { useSesion } from '../context/SesionContext';
 import type { FormularioDef } from '../types/formulario';
 import type { Adjunto, Ticket, TicketEvento } from '../types/ticket';
@@ -70,6 +71,7 @@ export default function DetalleTicket() {
   const puedeParticipar =
     ticket.estado !== 'finalizado' &&
     (usuario.rol === 'administracion' || ticket.solicitante_id === usuario.id);
+  const pasos = eventos.filter((ev) => ev.tipo === 'paso' && ev.detalle).map((ev) => ev.detalle as string);
   const campos = formularios.find((f) => f.tipo === ticket.tipo)?.campos ?? [];
   const etiquetaDe = (clave: string) => campos.find((c) => c.clave === clave)?.etiqueta ?? clave;
 
@@ -135,7 +137,13 @@ export default function DetalleTicket() {
       />
 
       <AjusteUrgencia ticket={ticket} usuario={usuario} onActualizado={recargar} />
-      <AccionesTicket ticket={ticket} usuario={usuario} onActualizado={recargar} />
+      <AccionesTicket
+        ticket={ticket}
+        usuario={usuario}
+        pasos={pasos}
+        onActualizado={recargar}
+      />
+      <SeccionBanco ticket={ticket} usuario={usuario} pasos={pasos} onActualizado={recargar} />
 
       <h2>Historial</h2>
       <LineaTiempo eventos={eventos} />

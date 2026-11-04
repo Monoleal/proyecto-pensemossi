@@ -2,7 +2,7 @@ export type Rol = 'solicitante' | 'administracion';
 export type TipoTicket = 'administrativo' | 'tecnico';
 export type EstadoTicket = 'creado' | 'asignado' | 'en_proceso' | 'finalizado';
 export type Urgencia = 'baja' | 'media' | 'alta';
-export type TipoEvento = 'creacion' | 'cambio_estado' | 'asignacion' | 'paso' | 'comentario' | 'adjunto' | 'cambio_urgencia';
+export type TipoEvento = 'creacion' | 'cambio_estado' | 'asignacion' | 'paso' | 'comentario' | 'adjunto' | 'cambio_urgencia' | 'banco_conocimiento';
 
 export interface Perfil {
   id: string;

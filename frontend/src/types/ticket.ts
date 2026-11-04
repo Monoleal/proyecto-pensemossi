@@ -3,7 +3,7 @@ export type Rol = 'solicitante' | 'administracion';
 export type TipoTicket = 'administrativo' | 'tecnico';
 export type EstadoTicket = 'creado' | 'asignado' | 'en_proceso' | 'finalizado';
 export type Urgencia = 'baja' | 'media' | 'alta';
-export type TipoEvento = 'creacion' | 'cambio_estado' | 'asignacion' | 'paso' | 'comentario' | 'adjunto' | 'cambio_urgencia';
+export type TipoEvento = 'creacion' | 'cambio_estado' | 'asignacion' | 'paso' | 'comentario' | 'adjunto' | 'cambio_urgencia' | 'banco_conocimiento';
 
 export interface Perfil {
   id: string;
@@ -54,4 +54,17 @@ export interface Adjunto {
   tamano_bytes: number | null;
   creado_en: string;
   url: string | null;
+}
+
+// Entrada del banco de conocimiento (mismo formato que devuelve /api/banco)
+export interface EntradaBanco {
+  id: number;
+  ticket_id: number;
+  resumen: string;
+  activo: boolean;
+  creado_en: string;
+  actualizado_en: string;
+  ticket: { id: number; tipo: string; titulo: string; finalizado_en: string | null } | null;
+  creador: PersonaResumen | null;
+  etiquetas: string[]; // sin "#"
 }

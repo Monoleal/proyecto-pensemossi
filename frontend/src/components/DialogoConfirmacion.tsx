@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
   abierto: boolean;
@@ -6,6 +6,9 @@ interface Props {
   mensaje: string;
   textoConfirmar: string;
   ocupado?: boolean;
+  children?: ReactNode; // contenido extra entre el mensaje y los botones
+  confirmarDeshabilitado?: boolean;
+  ancho?: boolean;
   onConfirmar: () => void;
   onCancelar: () => void;
 }
@@ -18,6 +21,9 @@ export default function DialogoConfirmacion({
   mensaje,
   textoConfirmar,
   ocupado = false,
+  children,
+  confirmarDeshabilitado = false,
+  ancho = false,
   onConfirmar,
   onCancelar,
 }: Props) {
@@ -34,7 +40,7 @@ export default function DialogoConfirmacion({
   return (
     <dialog
       ref={ref}
-      className="dialogo"
+      className={`dialogo${ancho ? ' dialogo--ancho' : ''}`}
       onCancel={(e) => {
         e.preventDefault(); // Esc: dejamos que sea React quien lo cierre
         if (!ocupado) onCancelar();
@@ -47,11 +53,12 @@ export default function DialogoConfirmacion({
       <div className="dialogo__contenido">
         <h2>{titulo}</h2>
         <p>{mensaje}</p>
+        {children}
         <div className="dialogo__botones">
           <button type="button" className="btn-secundario" onClick={onCancelar} disabled={ocupado}>
             Cancelar
           </button>
-          <button type="button" onClick={onConfirmar} disabled={ocupado}>
+          <button type="button" onClick={onConfirmar} disabled={ocupado || confirmarDeshabilitado}>
             {ocupado ? 'Procesando...' : textoConfirmar}
           </button>
         </div>

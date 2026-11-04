@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listarMios } from '../api/tickets';
+import BotonLimpiar from '../components/BotonLimpiar';
 import GrupoOpciones from '../components/GrupoOpciones';
 import TarjetaTicket from '../components/TarjetaTicket';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
@@ -60,9 +61,7 @@ export default function MisTickets() {
             ]}
           />
           {hayFiltros && (
-            <button type="button" className="btn-secundario" onClick={() => limpiar(['q', 'estado'])}>
-              Limpiar filtros
-            </button>
+            <BotonLimpiar onClick={() => limpiar(['q', 'estado'])} />
           )}
         </div>
       )}

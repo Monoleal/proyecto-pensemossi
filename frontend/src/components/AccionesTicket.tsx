@@ -1,21 +1,27 @@
 import { useState, type FormEvent } from 'react';
+import { guardarEnBanco } from '../api/banco';
 import { agregarPaso, asignarTicket, cambiarEstado } from '../api/tickets';
 import type { Perfil, Ticket } from '../types/ticket';
+import CamposBanco from './CamposBanco';
 import DialogoConfirmacion from './DialogoConfirmacion';
 import { mensajeDe, nombreDe, numeroTicket } from '../utils/formato';
 
 interface Props {
   ticket: Ticket;
   usuario: Perfil;
+  pasos: string[]; // pasos ya registrados: sirven de borrador para el resumen del banco
   onActualizado: () => Promise<void>; // para que la página recargue el ticket
 }
 
 // Lo que puede hacer un administrador con el ticket, según su estado
-export default function AccionesTicket({ ticket, usuario, onActualizado }: Props) {
+export default function AccionesTicket({ ticket, usuario, pasos, onActualizado }: Props) {
   const [paso, setPaso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [confirmando, setConfirmando] = useState(false); // ¿se está pidiendo confirmar el cierre?
+  const [alBanco, setAlBanco] = useState(false); // ¿guardar también en el banco de conocimiento?
+  const [resumen, setResumen] = useState('');
+  const [etiquetas, setEtiquetas] = useState<string[]>([]);
 
   if (usuario.rol !== 'administracion' || ticket.estado === 'finalizado') return null;
 
@@ -35,6 +41,15 @@ export default function AccionesTicket({ ticket, usuario, onActualizado }: Props
       setOcupado(false);
     }
   }
+
+  function abrirFinalizar() {
+    // Si aún no hay resumen, se propone uno con los pasos registrados (se puede editar)
+    if (!resumen && pasos.length > 0) setResumen(pasos.map((p) => `- ${p}`).join('\n'));
+    setConfirmando(true);
+  }
+
+  // Con el banco marcado se exigen resumen y al menos una etiqueta
+  const faltanDatosBanco = alBanco && (resumen.trim().length < 10 || etiquetas.length === 0);
 
   async function enviarPaso(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,7 +80,7 @@ export default function AccionesTicket({ ticket, usuario, onActualizado }: Props
       )}
 
       {ticket.estado === 'en_proceso' && esMio && (
-        <button disabled={ocupado} onClick={() => setConfirmando(true)}>
+        <button disabled={ocupado} onClick={abrirFinalizar}>
           Finalizar ticket
         </button>
       )}
@@ -74,14 +89,37 @@ export default function AccionesTicket({ ticket, usuario, onActualizado }: Props
         abierto={confirmando}
         titulo={`¿Finalizar ${numeroTicket(ticket.id)}?`}
         mensaje="Al finalizarlo el ticket queda cerrado: ya no se podrán agregar pasos, comentarios ni imágenes."
-        textoConfirmar="Sí, finalizar"
+        textoConfirmar={alBanco ? 'Finalizar y guardar' : 'Sí, finalizar'}
         ocupado={ocupado}
+        ancho
+        confirmarDeshabilitado={faltanDatosBanco}
         onCancelar={() => setConfirmando(false)}
         onConfirmar={async () => {
-          await ejecutar(() => cambiarEstado(ticket.id, 'finalizado'));
+          await ejecutar(() =>
+            alBanco
+              ? guardarEnBanco(ticket.id, { resumen, etiquetas }, true) // finaliza y guarda a la vez
+              : cambiarEstado(ticket.id, 'finalizado')
+          );
           setConfirmando(false);
         }}
-      />
+      >
+        <label className="casilla">
+          <input type="checkbox" checked={alBanco} disabled={ocupado} onChange={(e) => setAlBanco(e.target.checked)} />
+          <span>
+            Guardar en el banco de conocimiento
+            <small>Queda como consulta para el equipo, con #etiquetas.</small>
+          </span>
+        </label>
+        {alBanco && (
+          <CamposBanco
+            resumen={resumen}
+            etiquetas={etiquetas}
+            onResumen={setResumen}
+            onEtiquetas={setEtiquetas}
+            deshabilitado={ocupado}
+          />
+        )}
+      </DialogoConfirmacion>
 
       {esMio && (
         <form className="acciones__paso" onSubmit={enviarPaso}>

@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import * as banco from '../controllers/banco.controller.js';
 import * as ctrl from '../controllers/tickets.controller.js';
 import { autenticar, soloAdmin } from '../middleware/autenticacion.js';
 
@@ -19,6 +20,7 @@ router.get('/:id', ctrl.detalle);
 router.post('/:id/asignar', soloAdmin, ctrl.asignar);
 router.patch('/:id/estado', soloAdmin, ctrl.cambiarEstado);
 router.patch('/:id/urgencia', soloAdmin, ctrl.cambiarUrgencia); // cualquier administrador
+router.post('/:id/banco', soloAdmin, banco.guardar); // guardar en el banco (y finalizar si finalizar=true)
 router.post('/:id/pasos', soloAdmin, ctrl.agregarPaso);
 router.post('/:id/comentarios', ctrl.agregarComentario); // solicitante dueño o administración
 router.post('/:id/adjuntos', cuerpoImagen, ctrl.subirAdjunto);

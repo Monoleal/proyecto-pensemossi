@@ -1,3 +1,4 @@
+import BotonLimpiar from './BotonLimpiar';
 import GrupoOpciones from './GrupoOpciones';
 
 interface Props {
@@ -68,9 +69,7 @@ export default function FiltrosPanel({
       />
 
       {hayFiltros && (
-        <button type="button" className="btn-secundario" onClick={onLimpiar}>
-          Limpiar filtros
-        </button>
+        <BotonLimpiar onClick={onLimpiar} />
       )}
     </div>
   );

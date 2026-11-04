@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import SelectorUsuarioDev from './components/SelectorUsuarioDev';
 import { useSesion } from './context/SesionContext';
+import Banco from './pages/Banco';
 import DetalleTicket from './pages/DetalleTicket';
 import MisTickets from './pages/MisTickets';
 import NuevoTicket from './pages/NuevoTicket';
@@ -30,6 +31,10 @@ export default function App() {
         <Route
           path="/resumen"
           element={esAdmin ? <Resumen /> : <Navigate to="/mis-tickets" replace />}
+        />
+        <Route
+          path="/banco"
+          element={esAdmin ? <Banco /> : <Navigate to="/mis-tickets" replace />}
         />
         <Route path="/tickets/:id" element={<DetalleTicket />} />
         <Route path="/mis-tickets" element={<MisTickets />} />
