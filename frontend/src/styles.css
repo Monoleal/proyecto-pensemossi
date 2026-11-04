@@ -423,7 +423,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .leyenda__item { display: inline-flex; align-items: center; gap: 6px; }
 .leyenda__item i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .barras-h { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.barras-h li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 32px; align-items: center; gap: 10px; font-size: 0.9rem; }
+.barras-h li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr minmax(32px, auto); align-items: center; gap: 10px; font-size: 0.9rem; }
 .barras-h__pista { height: 12px; background: var(--fondo); border-radius: 6px; overflow: hidden; }
 .barras-h__barra { display: block; height: 100%; border-radius: 6px; min-width: 4px; }
 .barras-h__valor { text-align: right; }
@@ -581,7 +581,7 @@ option { background: var(--tarjeta); color: var(--texto); }
 /* ---- Menú lateral ----
    Siempre azul corporativo. En modo oscuro es MÁS oscuro que el fondo de la página y lleva borde,
    para que no se confunda con ella ni con las tarjetas. */
-:root { --barra-fondo: #243649; --barra-texto: #dbe5ef; --barra-suave: #8fa3b7; --barra-activo: rgba(255,255,255,0.14); --barra-hover: rgba(255,255,255,0.08); --barra-borde: rgba(255,255,255,0.12); --barra-ancho: 260px; }
+:root { --barra-fondo: #243649; --barra-texto: #dbe5ef; --barra-suave: #8fa3b7; --barra-activo: rgba(255,255,255,0.14); --barra-hover: rgba(255,255,255,0.08); --barra-borde: rgba(255,255,255,0.12); --barra-ancho: 216px; }
 :root[data-tema='oscuro'] { --barra-fondo: #0d1218; --barra-borde: #2a3342; }
 
 .app { display: flex; min-height: 100vh; }
@@ -709,3 +709,95 @@ option { background: var(--tarjeta); color: var(--texto); }
 /* Entradas del banco: toda la tarjeta abre el ticket; las #etiquetas siguen siendo botones propios */
 .banco-entrada.tarjeta--enlace .banco-entrada__etiquetas { position: relative; z-index: 1; pointer-events: none; }
 .banco-entrada.tarjeta--enlace .banco-entrada__etiquetas .etiqueta { pointer-events: auto; }
+
+/* ===== Inventario ===== */
+.contenido--ancho { max-width: none; margin: 12px 0; padding: 0 16px; }
+.inv__cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.inv__cabecera h1 { margin: 0 0 2px; font-size: 1.4rem; }
+.inv__cabecera .aviso { margin: 0; }
+.inv__pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin: 12px 0 16px; flex-wrap: wrap; }
+.inv__pestana { background: none; color: var(--suave); border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 8px 14px; cursor: pointer; font: inherit; font-weight: 600; }
+.inv__pestana--activa { color: var(--texto); border-bottom-color: var(--acento); }
+.inv__principal { min-width: 0; }
+.actividad h2 { margin: 0 0 8px; font-size: 1rem; }
+.actividad__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.actividad__item { border-left: 3px solid var(--borde); padding-left: 10px; font-size: 0.85rem; }
+.actividad__item--creacion, .actividad__item--reactivacion { border-left-color: var(--finalizado); }
+.actividad__item--retiro { border-left-color: var(--peligro); }
+.actividad__item--carga { border-left-color: var(--acento); }
+.actividad__item p { margin: 0; }
+.actividad__detalle, .actividad__meta { color: var(--suave); font-size: 0.8rem; }
+.actividad__cambios { margin: 4px 0; padding-left: 16px; color: var(--suave); }
+.inv-vista__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.filtros__check { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+.filtros__check input { width: auto; }
+.inv-tabla__marco { overflow-x: auto; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+.inv-tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.inv-tabla th, .inv-tabla td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.inv-tabla th { color: var(--suave); font-weight: 600; white-space: nowrap; }
+.inv-tabla__der { text-align: right !important; white-space: nowrap; }
+.inv-tabla__retirada { opacity: 0.55; }
+.inv-tabla__acciones { white-space: nowrap; }
+.inv-tabla__acciones button { padding: 4px 10px; margin-right: 4px; font-size: 0.8rem; }
+.inv-tabla__vacia { text-align: center !important; color: var(--suave); padding: 24px !important; }
+.inv-alerta { display: inline-block; margin: 0 4px 4px 0; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: color-mix(in srgb, var(--peligro) 15%, transparent); color: var(--peligro); }
+.inv-alertas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.9rem; }
+.inv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-height: 60vh; overflow-y: auto; padding: 2px; }
+.inv-form__ancho { grid-column: 1 / -1; }
+.importar { display: grid; gap: 10px; max-height: 55vh; overflow-y: auto; }
+.importar__detalle ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
+.importar__cambio { color: var(--suave); }
+@media (max-width: 640px) { .inv-form { grid-template-columns: 1fr; } }
+
+/* ---- Inventario: distribución compacta (v1.0.1) ---- */
+.barra__nav { padding: 8px 8px; }
+.barra__enlace { padding: 7px 10px; gap: 10px; font-size: 0.92rem; }
+.barra__seccion-titulo { margin: 10px 10px 2px; }
+.inv__pestanas { margin: 8px 0 12px; }
+.inv__pestana { padding: 6px 12px; }
+.inv__historial { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.inv__contador { background: var(--acento); color: #fff; border-radius: 999px; font-size: 0.7rem; padding: 1px 7px; }
+
+/* Historial como cajón: no le quita ancho a la tabla */
+.actividad { position: fixed; z-index: 60; top: 0; right: 0; height: 100vh; width: min(340px, 92vw); overflow-y: auto; background: var(--tarjeta); border-left: 1px solid var(--borde); border-radius: 0; padding: 16px; box-shadow: -8px 0 24px rgba(0,0,0,0.18); transform: translateX(105%); visibility: hidden; transition: transform 0.2s ease, visibility 0.2s; }
+.actividad--abierto { transform: none; visibility: visible; }
+.actividad__velo { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,0.25); }
+.actividad__cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.actividad__cabecera h2 { margin: 0; }
+.actividad__cabecera .btn-secundario { padding: 4px 10px; }
+@media (prefers-reduced-motion: reduce) { .actividad { transition: none; } }
+
+/* Barra única: buscar + filtros + acciones en una línea */
+.inv-barra { margin-bottom: 8px; align-items: flex-end; }
+.inv-barra .filtros__buscar { flex: 1 1 220px; min-width: 180px; }
+.inv-barra .campo label { font-size: 0.8rem; }
+.inv-barra input, .inv-barra select { padding: 6px 10px; }
+.inv-barra .filtros__check { padding-bottom: 8px; }
+.inv-vista__acciones { display: flex; gap: 6px; margin: 0 0 0 auto; flex-wrap: wrap; }
+.inv-vista__acciones button { padding: 6px 12px; white-space: nowrap; }
+.inv-vista .aviso { margin: 0 0 6px; font-size: 0.8rem; }
+
+/* Tabla densa, con encabezado y acciones siempre a la vista */
+.inv-tabla__marco { max-height: calc(100vh - 210px); overflow: auto; }
+.inv-tabla { font-size: 0.82rem; }
+.inv-tabla th, .inv-tabla td { padding: 5px 8px; white-space: nowrap; }
+.inv-tabla thead th { position: sticky; top: 0; z-index: 2; background: var(--tarjeta); box-shadow: 0 1px 0 var(--borde); }
+.inv-tabla__corta { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.inv-tabla tbody tr:hover td { background: color-mix(in srgb, var(--acento) 6%, var(--tarjeta)); }
+.inv-tabla td:last-child, .inv-tabla th:last-child { position: sticky; right: 0; background: var(--tarjeta); box-shadow: -6px 0 6px -6px rgba(0,0,0,0.2); }
+.inv-tabla thead th:last-child { z-index: 3; }
+.inv-tabla__acciones button { padding: 2px 8px; font-size: 0.75rem; margin-right: 4px; }
+.inv .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* ---- Formularios de inventario: sin superposiciones ---- */
+.dialogo--ancho:has(.inv-form) { max-width: 680px; width: calc(100vw - 32px); }
+.inv-form .campo { min-width: 0; }
+.inv-form input, .inv-form select, .inv-form textarea { width: 100%; box-sizing: border-box; min-width: 0; }
+.inv-form textarea { resize: vertical; }
+
+/* ---- Tableros: listas de barras compactas con su propio scroll ---- */
+.inv .barras-h { max-height: 300px; overflow-y: auto; padding-right: 6px; gap: 6px; }
+.inv .barras-h li { grid-template-columns: minmax(110px, 190px) 1fr minmax(32px, auto); gap: 8px; font-size: 0.85rem; }
+.inv .barras-h__etiqueta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv .barras-h__pista { height: 10px; }
+.inv .grafico { padding: 12px 16px; }

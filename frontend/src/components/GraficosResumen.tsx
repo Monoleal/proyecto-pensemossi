@@ -4,6 +4,7 @@ interface Fila {
   etiqueta: string;
   valor: number;
   color?: string; // variable CSS, p. ej. 'var(--urgencia-alta)'
+  texto?: string; // valor ya formateado (p. ej. dinero); si falta se muestra el número
 }
 
 // Barras horizontales: una fila por categoría
@@ -14,14 +15,14 @@ export function BarrasHorizontales({ filas, vacio }: { filas: Fila[]; vacio: str
     <ul className="barras-h">
       {filas.map((f) => (
         <li key={f.etiqueta}>
-          <span className="barras-h__etiqueta">{f.etiqueta}</span>
+          <span className="barras-h__etiqueta" title={f.etiqueta}>{f.etiqueta}</span>
           <span className="barras-h__pista">
             <span
               className="barras-h__barra"
               style={{ width: `${(f.valor / max) * 100}%`, background: f.color ?? 'var(--acento)' }}
             />
           </span>
-          <strong className="barras-h__valor">{f.valor}</strong>
+          <strong className="barras-h__valor">{f.texto ?? f.valor}</strong>
         </li>
       ))}
     </ul>

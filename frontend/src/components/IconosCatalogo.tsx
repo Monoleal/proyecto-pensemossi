@@ -56,6 +56,19 @@ const TRAZOS: Record<string, ReactNode> = {
       <rect x="3" y="16" width="7" height="5" rx="1.5" />
     </>
   ),
+  inventario: (
+    <>
+      <path d="M21 8l-9-5-9 5 9 5 9-5z" />
+      <path d="M3 8v8l9 5 9-5V8M12 13v8" />
+    </>
+  ),
+  personas: (
+    <>
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1" />
+      <path d="M17 4a4 4 0 0 1 0 8M22 21v-1a5 5 0 0 0-4-4.9" />
+    </>
+  ),
   resumen: (
     <>
       <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />

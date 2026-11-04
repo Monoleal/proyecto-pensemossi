@@ -21,6 +21,7 @@ export default function Layout() {
   const [contraida, setContraida] = useState(leerContraida);
   const [abiertaMovil, setAbiertaMovil] = useState(false);
   const ubicacion = useLocation();
+  const ancho = ubicacion.pathname.startsWith('/inventario'); // tablas y tableros necesitan más espacio
 
   // Al navegar, se cierra el cajón del celular
   useEffect(() => setAbiertaMovil(false), [ubicacion.pathname]);
@@ -67,7 +68,7 @@ export default function Layout() {
           </button>
           <Logo alt="Pensemos SI" className="barra-movil__logo" />
         </header>
-        <main className="contenido">
+        <main className={`contenido${ancho ? ' contenido--ancho' : ''}`}>
           <Outlet />
         </main>
       </div>

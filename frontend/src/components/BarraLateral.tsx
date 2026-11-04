@@ -80,18 +80,18 @@ export default function BarraLateral({ contraida, abiertaMovil, alContraer, alCe
               <div id={idLista} hidden={plegado}>
                 {modulo.secciones.map((seccion) => (
                   <div key={seccion.titulo} className="barra__seccion">
-                    <p className="barra__seccion-titulo">{seccion.titulo}</p>
+                    {seccion.titulo !== modulo.etiqueta && <p className="barra__seccion-titulo">{seccion.titulo}</p>}
                     <ul>
                       {seccion.opciones.map((op) => (
                         <li key={op.ruta}>
                           {op.proximamente ? (
-                            <span className="barra__enlace barra__enlace--pronto" title={`${op.etiqueta} (próximamente)`} aria-disabled="true">
+                            <span className="barra__enlace barra__enlace--pronto" title={`${op.nombreCompleto ?? op.etiqueta} (próximamente)`} aria-disabled="true">
                               <IconoCatalogo nombre={op.icono} tamano={20} />
                               <span className="barra__texto">{op.etiqueta}</span>
                               <em className="barra__pronto">Pronto</em>
                             </span>
                           ) : (
-                            <NavLink to={op.ruta} className="barra__enlace" title={op.etiqueta} onClick={alCerrarMovil}>
+                            <NavLink to={op.ruta} className="barra__enlace" title={op.nombreCompleto ?? op.etiqueta} onClick={alCerrarMovil}>
                               <IconoCatalogo nombre={op.icono} tamano={20} />
                               <span className="barra__texto">{op.etiqueta}</span>
                             </NavLink>

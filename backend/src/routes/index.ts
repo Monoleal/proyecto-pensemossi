@@ -5,6 +5,7 @@ import bancoRouter from './banco.js';
 import devRouter from './dev.js';
 import formulariosRouter from './formularios.js';
 import healthRouter from './health.js';
+import inventarioRouter from './inventario.js';
 import ticketsRouter from './tickets.js';
 
 const router = Router();
@@ -13,6 +14,7 @@ router.use('/health', healthRouter);
 router.use('/tickets', ticketsRouter);
 router.use('/formularios', formulariosRouter);
 router.use('/banco', bancoRouter);
+router.use('/inventario', inventarioRouter);
 
 // Quién soy (útil para que el frontend sepa nombre y rol)
 router.get('/yo', autenticar, (req, res) => {

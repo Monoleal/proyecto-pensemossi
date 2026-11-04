@@ -9,6 +9,7 @@ export interface OpcionMenu {
   icono: string; // nombre en components/IconosCatalogo.tsx
   roles: Rol[]; // quién la ve
   proximamente?: boolean; // se muestra deshabilitada con la marca "Pronto"
+  nombreCompleto?: string; // se ve al pasar el mouse cuando la etiqueta del menú es abreviada
 }
 
 export interface SeccionMenu {
@@ -37,7 +38,7 @@ export const MODULOS: ModuloMenu[] = [
         opciones: [
           { etiqueta: 'Panel', ruta: '/panel', icono: 'panel', roles: ADMIN },
           { etiqueta: 'Resumen', ruta: '/resumen', icono: 'resumen', roles: ADMIN },
-          { etiqueta: 'Banco de conocimiento', ruta: '/banco', icono: 'libro', roles: ADMIN },
+          { etiqueta: 'Banco', nombreCompleto: 'Banco de conocimiento', ruta: '/banco', icono: 'libro', roles: ADMIN },
         ],
       },
       {
@@ -50,7 +51,22 @@ export const MODULOS: ModuloMenu[] = [
       {
         titulo: 'Reglas',
         opciones: [
-          { etiqueta: 'Protocolos y reglas', ruta: '/reglas', icono: 'escudo', roles: ADMIN, proximamente: true },
+          { etiqueta: 'Reglas', nombreCompleto: 'Protocolos y reglas', ruta: '/reglas', icono: 'escudo', roles: ADMIN, proximamente: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'inventario',
+    etiqueta: 'Inventario',
+    icono: 'inventario',
+    secciones: [
+      {
+        titulo: 'Inventario',
+        opciones: [
+          { etiqueta: 'Hardware', ruta: '/inventario/hardware', icono: 'monitor', roles: ADMIN },
+          { etiqueta: 'Software', ruta: '/inventario/software', icono: 'llave', roles: ADMIN },
+          { etiqueta: 'Usuarios', ruta: '/inventario/usuarios', icono: 'personas', roles: ADMIN },
         ],
       },
     ],
