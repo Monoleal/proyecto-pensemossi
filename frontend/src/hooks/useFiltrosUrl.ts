@@ -29,6 +29,21 @@ export function useFiltrosUrl() {
     );
   }
 
+  // Cambia varios filtros de una vez (dos llamadas seguidas a cambiar() se pisarían entre sí)
+  function cambiarVarios(cambios: Record<string, [valor: string, porDefecto: string]>) {
+    setParams(
+      (previos) => {
+        const nuevos = new URLSearchParams(previos);
+        for (const [clave, [valor, porDefecto]] of Object.entries(cambios)) {
+          if (!valor || valor === porDefecto) nuevos.delete(clave);
+          else nuevos.set(clave, valor);
+        }
+        return nuevos;
+      },
+      { replace: true }
+    );
+  }
+
   function escribirTexto(valor: string) {
     setTexto(valor);
     cambiar('q', valor.trim(), '');
@@ -45,5 +60,5 @@ export function useFiltrosUrl() {
     );
   }
 
-  return { params, consulta, texto, escribirTexto, cambiar, limpiar };
+  return { params, consulta, texto, escribirTexto, cambiar, cambiarVarios, limpiar };
 }

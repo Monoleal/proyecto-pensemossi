@@ -21,10 +21,10 @@ export const obtenerEntradaDeTicket = (ticketId: number) =>
   peticion<EntradaBanco | null>(`/banco/ticket/${ticketId}`);
 
 // finalizar=true: finaliza el ticket y lo guarda en el banco en una sola operación
-export const guardarEnBanco = (ticketId: number, datos: DatosBanco, finalizar: boolean) =>
+export const guardarEnBanco = (ticketId: number, datos: DatosBanco, finalizar: boolean, pasoFinal?: string) =>
   peticion<{ ok: boolean }>(`/tickets/${ticketId}/banco`, {
     method: 'POST',
-    body: JSON.stringify({ ...datos, finalizar }),
+    body: JSON.stringify({ ...datos, finalizar, paso_final: pasoFinal || undefined }),
   });
 
 export const editarEntradaBanco = (id: number, cambios: Partial<DatosBanco> & { activo?: boolean }) =>

@@ -118,7 +118,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .tarjeta__fila { display: flex; justify-content: space-between; align-items: center; }
 .tarjeta__numero { font-weight: 600; color: var(--suave); }
 .tarjeta__numero--enlace { color: var(--acento); text-decoration: none; }
-.tarjeta__numero--enlace:hover { text-decoration: underline; }
 .tarjeta__titulo { margin: 8px 0 4px; font-size: 1.1rem; }
 .tarjeta__meta { margin: 0; color: var(--suave); font-size: 0.85rem; }
 
@@ -566,7 +565,6 @@ option { background: var(--tarjeta); color: var(--texto); }
 .tarjeta__numero--enlace:focus-visible { outline: none; }
 .tarjeta__numero--enlace:focus-visible::after { outline: 2px solid var(--acento); outline-offset: 2px; }
 .tarjeta--enlace .tarjeta__acciones { position: relative; z-index: 1; }
-.tarjeta--enlace:hover .tarjeta__numero--enlace { text-decoration: underline; }
 
 /* ---- Tarjetas del resumen: las clicables muestran color, flecha y reaccionan al mouse ---- */
 .kpi { position: relative; border-top: 3px solid var(--borde); }
@@ -866,3 +864,31 @@ button.kpi { font: inherit; text-align: left; width: 100%; }
 .btn-enlace { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; background: var(--primario); color: #fff; font-weight: 600; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
 .btn-enlace:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
 .btn-enlace:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* ---- Novedades: punto rojo, resumen en la tarjeta, globo del menú y marca "Nuevo" ---- */
+:root { --novedad: #e11d48; }
+:root[data-tema='oscuro'] { --novedad: #fb7185; }
+.punto-novedad { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--novedad); vertical-align: middle; position: relative; top: -1px; animation: latido 1.6s ease-out 2; }
+@keyframes latido { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--novedad) 55%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+
+.barra__insignia { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: #e11d48; color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 1; }
+.barra--contraida .barra__insignia { position: absolute; top: 4px; right: 10px; min-width: 10px; width: 10px; height: 10px; padding: 0; font-size: 0; border: 2px solid var(--barra-fondo); box-sizing: content-box; }
+
+.insignia-nuevo { padding: 1px 8px; border-radius: 999px; background: var(--novedad); color: #fff; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.linea-tiempo__evento--nuevo { background: color-mix(in srgb, var(--novedad) 8%, transparent); border-radius: 8px; box-shadow: -8px 0 0 color-mix(in srgb, var(--novedad) 8%, transparent), 8px 0 0 color-mix(in srgb, var(--novedad) 8%, transparent); }
+@media (prefers-reduced-motion: reduce) { .punto-novedad { animation: none; } }
+.contador { position: relative; }
+.punto-novedad--contador { position: absolute; top: 8px; right: 8px; margin: 0; width: 9px; height: 9px; animation: none; }
+
+/* Paso final al finalizar un ticket */
+.paso-final { display: grid; gap: 6px; margin: 0 0 12px; padding: 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--campo); }
+.paso-final label { display: grid; gap: 2px; }
+.paso-final small { color: var(--suave); font-weight: 400; }
+.paso-final textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font: inherit; background: var(--tarjeta); color: var(--texto); resize: vertical; }
+.paso-final--ok span { color: var(--suave); white-space: pre-wrap; }
+.paso-final--falta { border-color: var(--urgencia-media, #b45309); background: color-mix(in srgb, var(--urgencia-media, #b45309) 10%, var(--campo)); }
+
+/* Etiqueta "Nuevo" en la tarjeta y botón flotante dentro del ticket */
+.insignia-nuevo--tarjeta { margin-left: 10px; vertical-align: middle; }
+.salto-nuevo { position: fixed; right: 24px; bottom: 24px; z-index: 20; display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; border: none; border-radius: 999px; background: var(--novedad); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+.salto-nuevo:hover { filter: brightness(1.08); }

@@ -10,16 +10,18 @@ interface Props {
   ticket: Ticket;
   usuario: Perfil;
   pasos: string[]; // pasos ya registrados: sirven de borrador para el resumen del banco
+  ultimoPaso: string | null; // paso registrado desde que se empezó a trabajar (null: aún no hay ninguno)
   onActualizado: () => Promise<void>; // para que la página recargue el ticket
 }
 
 // Lo que puede hacer un administrador con el ticket, según su estado
-export default function AccionesTicket({ ticket, usuario, pasos, onActualizado }: Props) {
+export default function AccionesTicket({ ticket, usuario, pasos, ultimoPaso, onActualizado }: Props) {
   const [paso, setPaso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [confirmando, setConfirmando] = useState(false); // ¿se está pidiendo confirmar el cierre?
   const [alBanco, setAlBanco] = useState(false); // ¿guardar también en el banco de conocimiento?
+  const [pasoFinal, setPasoFinal] = useState(''); // cómo se resolvió (obligatorio si aún no hay ningún paso)
   const [resumen, setResumen] = useState('');
   const [etiquetas, setEtiquetas] = useState<string[]>([]);
 
@@ -45,8 +47,13 @@ export default function AccionesTicket({ ticket, usuario, pasos, onActualizado }
   function abrirFinalizar() {
     // Si aún no hay resumen, se propone uno con los pasos registrados (se puede editar)
     if (!resumen && pasos.length > 0) setResumen(pasos.map((p) => `- ${p}`).join('\n'));
+    // Si ya había escrito el paso en el cuadro de abajo pero no lo envió, se aprovecha
+    if (!ultimoPaso && !pasoFinal && paso.trim()) setPasoFinal(paso);
     setConfirmando(true);
   }
+
+  // Sin ningún paso registrado, el cierre exige uno final
+  const faltaPasoFinal = !ultimoPaso && pasoFinal.trim().length < 2;
 
   // Con el banco marcado se exigen resumen y al menos una etiqueta
   const faltanDatosBanco = alBanco && (resumen.trim().length < 10 || etiquetas.length === 0);
@@ -92,17 +99,40 @@ export default function AccionesTicket({ ticket, usuario, pasos, onActualizado }
         textoConfirmar={alBanco ? 'Finalizar y guardar' : 'Sí, finalizar'}
         ocupado={ocupado}
         ancho
-        confirmarDeshabilitado={faltanDatosBanco}
+        confirmarDeshabilitado={faltanDatosBanco || faltaPasoFinal}
         onCancelar={() => setConfirmando(false)}
         onConfirmar={async () => {
+          const final = ultimoPaso ? undefined : pasoFinal.trim();
           await ejecutar(() =>
             alBanco
-              ? guardarEnBanco(ticket.id, { resumen, etiquetas }, true) // finaliza y guarda a la vez
-              : cambiarEstado(ticket.id, 'finalizado')
+              ? guardarEnBanco(ticket.id, { resumen, etiquetas }, true, final) // finaliza y guarda a la vez
+              : cambiarEstado(ticket.id, 'finalizado', final)
           );
+          setPaso('');
           setConfirmando(false);
         }}
       >
+        {ultimoPaso ? (
+          <p className="paso-final paso-final--ok">
+            <strong>Último paso registrado</strong>
+            <span>{ultimoPaso}</span>
+          </p>
+        ) : (
+          <div className="paso-final paso-final--falta">
+            <label htmlFor="paso-final">
+              <strong>Aún no registraste ningún paso</strong>
+              <small>Todo ticket cerrado debe quedar con un paso que cuente cómo se resolvió.</small>
+            </label>
+            <textarea
+              id="paso-final"
+              rows={3}
+              value={pasoFinal}
+              disabled={ocupado}
+              onChange={(e) => setPasoFinal(e.target.value)}
+              placeholder="Ej.: Se reemplazó el mouse y se verificó que funciona"
+            />
+          </div>
+        )}
         <label className="casilla">
           <input type="checkbox" checked={alBanco} disabled={ocupado} onChange={(e) => setAlBanco(e.target.checked)} />
           <span>

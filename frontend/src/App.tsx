@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import PantallaLogin from './components/PantallaLogin';
+import { NovedadesProvider } from './context/NovedadesContext';
 import { useSesion } from './context/SesionContext';
 import Banco from './pages/Banco';
 import DetalleTicket from './pages/DetalleTicket';
@@ -20,6 +21,7 @@ export default function App() {
   const esAdmin = usuario.rol === 'administracion';
 
   return (
+    <NovedadesProvider>
     <Routes>
       <Route element={<Layout />}>
         <Route
@@ -50,5 +52,6 @@ export default function App() {
         <Route path="*" element={<p className="estado">Página no encontrada</p>} />
       </Route>
     </Routes>
+    </NovedadesProvider>
   );
 }

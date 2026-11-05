@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { menuParaRol } from '../config/navegacion';
+import { useNovedades } from '../context/NovedadesContext';
 import { useSesion } from '../context/SesionContext';
 import BotonTema from './BotonTema';
 import DialogoConfirmacion from './DialogoConfirmacion';
@@ -28,6 +29,7 @@ function leerPlegados(): string[] {
 export default function BarraLateral({ contraida, abiertaMovil, alContraer, alCerrarMovil }: Props) {
   const { usuario, salir } = useSesion();
   const navigate = useNavigate();
+  const { totalMios, totalAsignados } = useNovedades();
   const [plegados, setPlegados] = useState<string[]>(leerPlegados); // ids de módulos escondidos
   const [confirmarSalida, setConfirmarSalida] = useState(false);
   if (!usuario) return null;
@@ -96,6 +98,14 @@ export default function BarraLateral({ contraida, abiertaMovil, alContraer, alCe
                             <NavLink to={op.ruta} className="barra__enlace" title={op.nombreCompleto ?? op.etiqueta} onClick={alCerrarMovil}>
                               <IconoCatalogo nombre={op.icono} tamano={20} />
                               <span className="barra__texto">{op.etiqueta}</span>
+                              {(() => {
+                                const n = op.novedades === 'mios' ? totalMios : op.novedades === 'asignados' ? totalAsignados : 0;
+                                return n > 0 ? (
+                                  <span className="barra__insignia" role="status" aria-label={`${n} ${n === 1 ? 'ticket con novedades' : 'tickets con novedades'}`}>
+                                    {n > 9 ? '9+' : n}
+                                  </span>
+                                ) : null;
+                              })()}
                             </NavLink>
                           )}
                         </li>

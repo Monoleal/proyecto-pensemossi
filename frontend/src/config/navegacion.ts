@@ -9,6 +9,7 @@ export interface OpcionMenu {
   icono: string; // nombre en components/IconosCatalogo.tsx
   roles: Rol[]; // quién la ve
   proximamente?: boolean; // se muestra deshabilitada con la marca "Pronto"
+  novedades?: 'mios' | 'asignados'; // muestra el globo rojo con los tickets con novedades
   nombreCompleto?: string; // se ve al pasar el mouse cuando la etiqueta del menú es abreviada
 }
 
@@ -36,7 +37,7 @@ export const MODULOS: ModuloMenu[] = [
       {
         titulo: 'Administración',
         opciones: [
-          { etiqueta: 'Panel', ruta: '/panel', icono: 'panel', roles: ADMIN },
+          { etiqueta: 'Panel', ruta: '/panel', icono: 'panel', roles: ADMIN, novedades: 'asignados' },
           { etiqueta: 'Resumen', ruta: '/resumen', icono: 'resumen', roles: ADMIN },
           { etiqueta: 'Banco', nombreCompleto: 'Banco de conocimiento', ruta: '/banco', icono: 'libro', roles: ADMIN },
         ],
@@ -45,7 +46,7 @@ export const MODULOS: ModuloMenu[] = [
         titulo: 'Mis gestiones',
         opciones: [
           { etiqueta: 'Crear ticket', ruta: '/nuevo-ticket', icono: 'mas', roles: TODOS },
-          { etiqueta: 'Mis tickets', ruta: '/mis-tickets', icono: 'lista', roles: TODOS },
+          { etiqueta: 'Mis tickets', ruta: '/mis-tickets', icono: 'lista', roles: TODOS, novedades: 'mios' },
         ],
       },
       {

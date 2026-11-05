@@ -5,6 +5,7 @@ import BotonLimpiar from '../components/BotonLimpiar';
 import IconoCatalogo from '../components/IconosCatalogo';
 import GrupoOpciones from '../components/GrupoOpciones';
 import TarjetaTicket from '../components/TarjetaTicket';
+import { useNovedades } from '../context/NovedadesContext';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
 import type { EstadoTicket, Ticket } from '../types/ticket';
 import { coincide } from '../utils/busqueda';
@@ -18,6 +19,7 @@ export default function MisTickets() {
   const [error, setError] = useState('');
 
   const { params, consulta, texto, escribirTexto, cambiar, limpiar } = useFiltrosUrl();
+  const { porTicket } = useNovedades();
   const estado = valido(params.get('estado'), ['todos', ...ESTADOS], 'todos');
 
   useEffect(() => {
@@ -91,7 +93,11 @@ export default function MisTickets() {
           </p>
           <ul className="tarjetas">
             {visibles.map((t) => (
-              <TarjetaTicket key={t.id} ticket={t} />
+              <TarjetaTicket
+                key={t.id}
+                ticket={t}
+                novedad={porTicket.get(t.id)?.como_solicitante ? porTicket.get(t.id) : undefined}
+              />
             ))}
           </ul>
         </>

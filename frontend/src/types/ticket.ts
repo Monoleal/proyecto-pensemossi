@@ -69,3 +69,15 @@ export interface EntradaBanco {
   creador: PersonaResumen | null;
   etiquetas: string[]; // sin "#"
 }
+
+// Una fila por ticket con novedades para la persona (mismo formato que GET /api/tickets/novedades)
+export interface Novedad {
+  ticket_id: number;
+  cantidad: number;
+  como_solicitante: boolean; // el ticket es suyo → "Mis tickets"
+  como_responsable: boolean; // lo atiende → "Panel"
+  ultimo_tipo: TipoEvento;
+  ultimo_detalle: string | null;
+  ultimo_autor: string | null;
+  ultimo_en: string;
+}

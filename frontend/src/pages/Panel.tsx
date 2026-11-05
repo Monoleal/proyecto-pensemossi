@@ -4,6 +4,7 @@ import { asignarTicket, listarTodos } from '../api/tickets';
 import FiltrosPanel from '../components/FiltrosPanel';
 import TarjetaTicket from '../components/TarjetaTicket';
 import { useNotificaciones } from '../context/NotificacionesContext';
+import { useNovedades } from '../context/NovedadesContext';
 import { useSesion } from '../context/SesionContext';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
 import { TIPOS_TICKET, type EstadoTicket, type Ticket } from '../types/ticket';
@@ -18,13 +19,14 @@ export default function Panel() {
   const { usuario } = useSesion();
   const navigate = useNavigate();
   const { notificar } = useNotificaciones();
+  const { porTicket } = useNovedades();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState<number | null>(null); // ticket que se está aceptando
   const [error, setError] = useState('');
 
   // Los filtros viven en la URL (ver hooks/useFiltrosUrl.ts)
-  const { params, consulta, texto, escribirTexto, cambiar: cambiarParam, limpiar } = useFiltrosUrl();
+  const { params, consulta, texto, escribirTexto, cambiar: cambiarParam, cambiarVarios, limpiar } = useFiltrosUrl();
   const estado = valido(params.get('estado'), ['todos', ...ESTADOS], 'creado'); // arranca en lo pendiente
   const tipo = valido(params.get('tipo'), ['todos', ...TIPOS_TICKET], 'todos');
   const urgencia = valido(params.get('urgencia'), ['todas', 'alta', 'media', 'baja'], 'todas');
@@ -34,6 +36,16 @@ export default function Panel() {
   const mes = mesValido(params.get('mes')) ? params.get('mes') : null;
   const cierre = mesValido(params.get('cierre')) ? params.get('cierre') : null;
   const abiertos = mesValido(params.get('abiertos')) ? params.get('abiertos') : null; // abiertos al cierre de ese mes
+
+  // Al cambiar de módulo (Todos, Asignado, En proceso, Finalizado) se muestran primero mis tickets:
+  // para ver los de los demás basta con pasar el filtro "Responsable" a Todos. "Creado" son tickets
+  // sin responsable, así que ahí se vuelve a "Todos" (con "Asignados a mí" saldría vacío).
+  function elegirEstado(nuevo: string) {
+    cambiarVarios({
+      estado: [nuevo, 'creado'],
+      asignado: [nuevo === 'creado' ? 'todos' : 'mios', 'todos'],
+    });
+  }
 
   async function cargar() {
     try {
@@ -103,6 +115,10 @@ export default function Panel() {
     );
   }
 
+  // ¿Hay tickets míos con novedades en este estado? (el panel abre en "Creado": así no se escapan los de otros estados)
+  const hayNovedadEn = (e?: EstadoTicket) =>
+    tickets.some((t) => (!e || t.estado === e) && porTicket.get(t.id)?.como_responsable);
+
   return (
     <section>
       <h1>Panel de administración</h1>
@@ -147,8 +163,9 @@ export default function Panel() {
       <div className="contadores">
         <button
           className={estado === 'todos' ? 'contador activo' : 'contador'}
-          onClick={() => cambiarParam('estado', 'todos', 'creado')}
+          onClick={() => elegirEstado('todos')}
         >
+          {hayNovedadEn() && <span className="punto-novedad punto-novedad--contador" role="img" aria-label="Con novedades" />}
           <span className="contador__numero">{generales.length}</span>
           <span className="contador__etiqueta">Todos</span>
         </button>
@@ -156,8 +173,9 @@ export default function Panel() {
           <button
             key={e}
             className={estado === e ? 'contador activo' : 'contador'}
-            onClick={() => cambiarParam('estado', e, 'creado')}
+            onClick={() => elegirEstado(e)}
           >
+            {hayNovedadEn(e) && <span className="punto-novedad punto-novedad--contador" role="img" aria-label="Con novedades" />}
             <span className="contador__numero">{contar(e)}</span>
             <span className="contador__etiqueta">{ETIQUETA_ESTADO[e]}</span>
           </button>
@@ -181,6 +199,7 @@ export default function Panel() {
               key={t.id}
               ticket={t}
               mostrarSolicitante
+              novedad={porTicket.get(t.id)?.como_responsable ? porTicket.get(t.id) : undefined}
               acciones={
                 t.estado === 'creado' && (
                   <button onClick={() => aceptar(t.id)} disabled={ocupado === t.id}>
