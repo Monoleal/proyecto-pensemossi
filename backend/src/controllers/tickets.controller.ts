@@ -7,8 +7,10 @@ import {
   idTicketSchema,
   nuevoComentarioSchema,
   nuevoPasoSchema,
+  marcarVistoSchema,
 } from '../schemas/ticket.schema.js';
 import * as adjuntos from '../services/adjuntos.service.js';
+import * as novedades from '../services/novedades.service.js';
 import * as tickets from '../services/tickets.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/errores.js';
@@ -81,4 +83,23 @@ export const agregarComentario = asyncHandler(async (req, res) => {
   const { texto } = nuevoComentarioSchema.parse(req.body);
   await tickets.agregarComentario(usuarioDe(req), id, texto);
   res.status(201).json({ ok: true });
+});
+
+// GET /tickets/novedades → tickets con novedades para quien pregunta (como solicitante y/o responsable)
+export const listarNovedades = asyncHandler(async (req, res) => {
+  res.json(await novedades.obtenerNovedades(usuarioDe(req)));
+});
+
+// POST /tickets/:id/visto → "ya vi este ticket" (quita el punto rojo)
+export const marcarVisto = asyncHandler(async (req, res) => {
+  const { id } = idTicketSchema.parse(req.params);
+  const { hasta } = marcarVistoSchema.parse(req.body ?? {});
+  const usuario = usuarioDe(req);
+  const ticket = await tickets.obtenerTicketPara(usuario, id); // solo si puede ver el ticket (si no, 404)
+  // Solo guarda la visita quien puede recibir novedades de este ticket (su solicitante o quien lo atiende):
+  // así la tabla no se llena de filas de administradores que solo lo estaban consultando.
+  if (ticket.solicitante_id === usuario.id || ticket.asignado_a === usuario.id) {
+    await novedades.marcarVisto(usuario.id, id, hasta);
+  }
+  res.json({ ok: true });
 });

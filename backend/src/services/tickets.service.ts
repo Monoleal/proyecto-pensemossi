@@ -1,5 +1,6 @@
 import { db } from '../config/supabase.js';
 import { AppError } from '../utils/errores.js';
+import { lecturaPrevia, marcarVisto } from './novedades.service.js';
 import { procesarFormulario } from '../schemas/formulario.schema.js';
 import type {
   EstadoTicket,
@@ -101,8 +102,9 @@ export async function obtenerTicketPara(usuario: UsuarioActual, id: number): Pro
 export async function obtenerDetalle(
   usuario: UsuarioActual,
   id: number
-): Promise<{ ticket: Ticket; eventos: TicketEvento[] }> {
+): Promise<{ ticket: Ticket; eventos: TicketEvento[]; lectura_previa: string | null }> {
   const ticket = await obtenerTicketPara(usuario, id);
+  const previa = await lecturaPrevia(usuario.id, id); // antes de que el frontend lo marque como visto
 
   const { data, error } = await db()
     .from('ticket_eventos')
@@ -112,7 +114,11 @@ export async function obtenerDetalle(
     .returns<TicketEvento[]>();
   if (error) throw new AppError(500, error.message);
 
-  return { ticket, eventos: data };
+  // El guardado en el banco de conocimiento es interno: el solicitante nunca lo ve
+  const eventos =
+    usuario.rol === 'administracion' ? data : data.filter((e) => e.tipo !== 'banco_conocimiento');
+
+  return { ticket, eventos, lectura_previa: previa };
 }
 
 // "Aceptar" un ticket: pasa de creado -> asignado a quien lo acepta
@@ -129,6 +135,9 @@ export async function asignarme(usuario: UsuarioActual, id: number): Promise<Tic
   if (!data) throw new AppError(409, 'El ticket no existe o ya fue asignado');
 
   await registrarEvento(id, usuario.id, 'asignacion', `Asignado a ${nombreDe(usuario)}`);
+  // Quien acepta empieza a "ver" el ticket desde ahora: lo anterior (p. ej. imágenes que el
+  // solicitante subió al crearlo) no debe aparecerle como novedad.
+  await marcarVisto(usuario.id, id);
   return data;
 }
 

@@ -15,8 +15,10 @@ router.use(autenticar); // todas las rutas de tickets exigen usuario identificad
 
 router.post('/', ctrl.crear);
 router.get('/mios', ctrl.listarMios); // antes que '/:id' para que "mios" no se tome como id
+router.get('/novedades', ctrl.listarNovedades); // idem
 router.get('/', soloAdmin, ctrl.listarTodos);
 router.get('/:id', ctrl.detalle);
+router.post('/:id/visto', ctrl.marcarVisto); // quita el punto rojo del ticket
 router.post('/:id/asignar', soloAdmin, ctrl.asignar);
 router.patch('/:id/estado', soloAdmin, ctrl.cambiarEstado);
 router.patch('/:id/urgencia', soloAdmin, ctrl.cambiarUrgencia); // cualquier administrador

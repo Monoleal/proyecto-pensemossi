@@ -84,3 +84,9 @@ export const consultaBancoSchema = z.object({
 });
 
 export const idEntradaSchema = z.object({ id: z.coerce.number().int().positive() });
+
+// ---- Novedades ----
+// "hasta" (opcional): fecha del último evento que la persona alcanzó a ver
+export const marcarVistoSchema = z.object({
+  hasta: z.string().datetime({ offset: true }).optional(),
+});
