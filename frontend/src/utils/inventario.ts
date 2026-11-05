@@ -43,6 +43,8 @@ export const fechaCorta = (iso: string | null | undefined) => {
 // ---------- Equipos ----------
 export type EstadoEquipo = 'Vigente' | 'Cambiado' | 'Retirado' | 'Devuelto';
 export interface EquipoCalc extends EquipoInv {
+  inicioCobro: Dia | null;
+  finCobro: Dia;
   estado: EstadoEquipo;
   meses: number;
   pagado: number;
@@ -67,7 +69,7 @@ export function calcularEquipos(equipos: EquipoInv[], hoy: Dia = hoyDia()): Equi
       if ((vigentesPorSerial.get(e.serial.toLowerCase()) ?? 0) > 1) alertas.push('Serial duplicado vigente');
       if (e.tarifa_mensual === null) alertas.push('Falta tarifa');
     }
-    return { ...e, estado, meses, pagado: (e.tarifa_mensual ?? 0) * meses, alertas };
+    return { ...e, inicioCobro: aDia(e.fecha_instalacion), finCobro: fin, estado, meses, pagado: (e.tarifa_mensual ?? 0) * meses, alertas };
   });
 }
 
@@ -115,6 +117,8 @@ export function resumenHardware(calculados: EquipoCalc[]): ResumenHardware {
 // ---------- Licencias ----------
 export type EstadoLicencia = 'Activa' | 'Persona inactiva' | 'Terminada';
 export interface LicenciaCalc extends LicenciaInv {
+  inicioCobro: Dia | null;
+  finCobro: Dia;
   estado: EstadoLicencia;
   meses: number;
   costo: number;
@@ -148,7 +152,7 @@ export function calcularLicencias(lics: LicenciaInv[], hoy: Dia = hoyDia()): Lic
       if (estado === 'Activa' && !l.fecha_asignacion) alertas.push('Falta fecha de asignación');
       if (venceEn !== null && venceEn <= 30) alertas.push('Vence en 30 días o menos');
     }
-    return { ...l, estado, meses, costo: valor * meses, valor, venceEn, alertas };
+    return { ...l, inicioCobro: aDia(l.fecha_asignacion), finCobro: tope, estado, meses, costo: valor * meses, valor, venceEn, alertas };
   });
 }
 
@@ -188,4 +192,37 @@ export function resumenSoftware(calc: LicenciaCalc[], usuarios: UsuarioInv[], ca
     costoPorLicencia: [...costo].map(([etiqueta, valor]) => ({ etiqueta, valor })).sort((a, b) => b.valor - a.valor),
     alertas: calc.filter((l) => l.activo).flatMap((l) => l.alertas.map((texto) => ({ licencia: l, texto }))),
   };
+}
+
+// ---------- Costo por período ----------
+// mes = 'AAAA-MM' → lo que se cobró en ese mes (mes iniciado = mes cobrado). mes = null → todo lo acumulado.
+const indiceMes = (d: Dia) => d.y * 12 + d.m - 1;
+const mesAIndice = (mes: string) => {
+  const [y, m] = mes.split('-').map(Number);
+  return y * 12 + m - 1;
+};
+function costoPeriodo(items: { activo: boolean; inicioCobro: Dia | null; finCobro: Dia; mensual: number; total: number }[], mes: string | null): number {
+  if (mes === null) return items.reduce((s, i) => s + (i.activo ? i.total : 0), 0);
+  const m = mesAIndice(mes);
+  return items.reduce((s, i) => (i.activo && i.inicioCobro && indiceMes(i.inicioCobro) <= m && m <= indiceMes(i.finCobro) ? s + i.mensual : s), 0);
+}
+export const costoEquipos = (eqs: EquipoCalc[], mes: string | null) =>
+  costoPeriodo(eqs.map((e) => ({ ...e, mensual: e.tarifa_mensual ?? 0, total: e.pagado })), mes);
+export const costoLicencias = (lics: LicenciaCalc[], mes: string | null) =>
+  costoPeriodo(lics.map((l) => ({ ...l, mensual: l.valor, total: l.costo })), mes);
+
+// ---------- Usuarios: contrato próximo a vencer ----------
+export interface AlertaUsuario {
+  usuario: UsuarioInv;
+  dias: number; // días que faltan para el fin de contrato (0 = vence hoy)
+}
+export function alertasUsuarios(usuarios: UsuarioInv[], hoy: Dia = hoyDia(), ventana = 30): AlertaUsuario[] {
+  const salida: AlertaUsuario[] = [];
+  for (const u of usuarios) {
+    const fin = aDia(u.fecha_retiro);
+    if (!u.activo || !fin || antes(fin, hoy)) continue;
+    const dias = enDias(hoy, fin);
+    if (dias <= ventana) salida.push({ usuario: u, dias });
+  }
+  return salida.sort((a, b) => a.dias - b.dias);
 }

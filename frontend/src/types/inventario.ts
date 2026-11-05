@@ -100,6 +100,7 @@ export interface EventoInv {
   etiqueta: string;
   campos: Record<string, { antes: unknown; despues: unknown }> | null;
   detalle: string | null;
+  autor_id: string | null;
   creado_en: string;
   autor: { nombre: string | null; correo: string } | null;
 }

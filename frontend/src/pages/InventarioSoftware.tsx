@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import PaginaInventario from '../components/inventario/PaginaInventario';
-import { TableroSoftware } from '../components/inventario/Tableros';
+import { SelectorPeriodo, TableroSoftware } from '../components/inventario/Tableros';
 import VistaRecurso from '../components/inventario/VistaRecurso';
 import { useInventario } from '../hooks/useInventario';
 import type { CatalogoInv, LicenciaInv, UsuarioInv } from '../types/inventario';
-import { calcularLicencias, fechaCorta, resumenSoftware, usd, type LicenciaCalc } from '../utils/inventario';
+import { etiquetaMes } from '../utils/fechas';
+import { calcularLicencias, costoLicencias, fechaCorta, resumenSoftware, usd, type LicenciaCalc } from '../utils/inventario';
 
 type Datos = { equipos: never[]; licencias: LicenciaInv[]; usuarios: UsuarioInv[]; catalogo: CatalogoInv[] };
 const TIPO: Record<string, string> = { pago: 'De pago', gratuita: 'Gratuita', prueba: 'Prueba', sin_costo: 'Sin costo registrado', sin_licencia: 'Sin licencia' };
@@ -14,18 +15,27 @@ export default function InventarioSoftware() {
     useInventario<Datos>(['licencias', 'catalogo', 'usuarios'], 'software');
   const calculadas = useMemo(() => calcularLicencias(datos.licencias ?? []), [datos.licencias]);
   const resumen = useMemo(() => resumenSoftware(calculadas, datos.usuarios ?? [], datos.catalogo ?? []), [calculadas, datos.usuarios, datos.catalogo]);
+  const [mes, setMes] = useState<string | null>(null); // null = total acumulado
+  const costo = useMemo(() => costoLicencias(calculadas, mes), [calculadas, mes]);
   const defLic = recurso('licencias');
   const defCat = recurso('catalogo');
 
   return (
     <PaginaInventario
+      ambito="software"
       titulo="Inventario · Software"
       descripcion="Licencias que la compañía paga y mantiene (valores en USD)."
       pestanas={[{ id: 'tablero', etiqueta: 'Tablero' }, { id: 'licencias', etiqueta: 'Licencias asignadas' }, { id: 'catalogo', etiqueta: 'Catálogo' }]}
       cargando={cargando} error={error} eventos={eventos} esquema={esquema}
     >
       {(vista) => {
-        if (vista === 'tablero') return <TableroSoftware r={resumen} />;
+        if (vista === 'tablero')
+          return (
+            <>
+              <SelectorPeriodo mes={mes} onCambio={setMes} />
+              <TableroSoftware r={resumen} costoTotal={costo} etiquetaCosto={mes ? `Costo de ${etiquetaMes(mes)}` : 'Costo total'} />
+            </>
+          );
         if (vista === 'catalogo' && defCat)
           return (
             <VistaRecurso<CatalogoInv>

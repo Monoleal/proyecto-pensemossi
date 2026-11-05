@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import PaginaInventario from '../components/inventario/PaginaInventario';
-import { TableroHardware } from '../components/inventario/Tableros';
+import { SelectorPeriodo, TableroHardware } from '../components/inventario/Tableros';
 import VistaRecurso from '../components/inventario/VistaRecurso';
 import { useInventario } from '../hooks/useInventario';
 import type { EquipoInv } from '../types/inventario';
-import { calcularEquipos, cop, fechaCorta, resumenHardware, type EquipoCalc } from '../utils/inventario';
+import { etiquetaMes } from '../utils/fechas';
+import { calcularEquipos, cop, costoEquipos, fechaCorta, resumenHardware, type EquipoCalc } from '../utils/inventario';
 
 type Datos = { equipos: EquipoInv[]; licencias: never[]; usuarios: never[]; catalogo: never[] };
 
@@ -12,17 +13,25 @@ export default function InventarioHardware() {
   const { esquema, recurso, opciones, datos, eventos, cargando, error, recargar } = useInventario<Datos>(['equipos'], 'hardware');
   const calculados = useMemo(() => calcularEquipos(datos.equipos ?? []), [datos.equipos]);
   const resumen = useMemo(() => resumenHardware(calculados), [calculados]);
+  const [mes, setMes] = useState<string | null>(null); // null = total acumulado
+  const costo = useMemo(() => costoEquipos(calculados, mes), [calculados, mes]);
   const def = recurso('equipos');
 
   return (
     <PaginaInventario
+      ambito="hardware"
       titulo="Inventario · Hardware"
       descripcion="Equipos alquilados por la compañía: costos, estado y alertas."
       pestanas={[{ id: 'tablero', etiqueta: 'Tablero' }, { id: 'equipos', etiqueta: 'Equipos' }]}
       cargando={cargando} error={error} eventos={eventos} esquema={esquema}
     >
       {(vista) =>
-        vista === 'tablero' ? <TableroHardware r={resumen} /> : def && (
+        vista === 'tablero' ? (
+          <>
+            <SelectorPeriodo mes={mes} onCambio={setMes} />
+            <TableroHardware r={resumen} costoTotal={costo} etiquetaCosto={mes ? `Costo de ${etiquetaMes(mes)}` : 'Costo total'} />
+          </>
+        ) : def && (
           <VistaRecurso<EquipoCalc>
             recurso={def}
             filas={calculados}

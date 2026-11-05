@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
+import { useSesion } from '../../context/SesionContext';
 import { useSearchParams } from 'react-router-dom';
-import type { EventoInv, RecursoDef } from '../../types/inventario';
+import type { Ambito, EventoInv, RecursoDef } from '../../types/inventario';
 import PanelActividad from './PanelActividad';
 
 export interface Pestana {
@@ -9,6 +10,7 @@ export interface Pestana {
 }
 
 interface Props {
+  ambito: Ambito;
   titulo: string;
   descripcion: string;
   pestanas?: Pestana[];
@@ -20,10 +22,35 @@ interface Props {
 }
 
 // Marco común de las pantallas de inventario: título, pestañas (?vista=), contenido y panel de historial
-export default function PaginaInventario({ titulo, descripcion, pestanas = [], cargando, error, eventos, esquema, children }: Props) {
+// Último evento que esta persona ya vio (solo se guarda en este navegador; el historial real sigue en la base de datos)
+const claveVisto = (ambito: Ambito, usuario: string) => `psi-inv-visto-${ambito}-${usuario}`;
+function leerVisto(clave: string): number {
+  try {
+    return Number(localStorage.getItem(clave)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export default function PaginaInventario({ ambito, titulo, descripcion, pestanas = [], cargando, error, eventos, esquema, children }: Props) {
   const [params, setParams] = useSearchParams();
   const pedida = params.get('vista');
+  const { usuario } = useSesion();
+  const clave = claveVisto(ambito, usuario?.id ?? '');
   const [historial, setHistorial] = useState(false);
+  const [visto, setVisto] = useState(() => leerVisto(clave));
+  // Los cambios que hizo la propia persona no cuentan como novedades
+  const sinVer = eventos.filter((e) => e.id > visto && e.autor_id !== usuario?.id).length;
+  function abrirHistorial() {
+    setHistorial(true);
+    const ultimo = Math.max(visto, ...eventos.map((e) => e.id));
+    setVisto(ultimo);
+    try {
+      localStorage.setItem(clave, String(ultimo));
+    } catch {
+      /* sin almacenamiento: el contador reaparecerá al recargar */
+    }
+  }
   const vista = pestanas.find((p) => p.id === pedida)?.id ?? pestanas[0]?.id ?? '';
 
   return (
@@ -33,8 +60,8 @@ export default function PaginaInventario({ titulo, descripcion, pestanas = [], c
           <h1>{titulo}</h1>
           <p className="aviso">{descripcion}</p>
         </div>
-        <button type="button" className="btn-secundario inv__historial" onClick={() => setHistorial(true)} aria-expanded={historial}>
-          Historial{eventos.length > 0 && <span className="inv__contador">{eventos.length}</span>}
+        <button type="button" className="btn-secundario inv__historial" onClick={abrirHistorial} aria-expanded={historial}>
+          Historial{sinVer > 0 && <span className="inv__contador" aria-label={`${sinVer} cambios sin ver`}>{sinVer}</span>}
         </button>
       </header>
       {pestanas.length > 1 && (

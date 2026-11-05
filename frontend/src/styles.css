@@ -801,3 +801,32 @@ option { background: var(--tarjeta); color: var(--texto); }
 .inv .barras-h__etiqueta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inv .barras-h__pista { height: 10px; }
 .inv .grafico { padding: 12px 16px; }
+
+/* ---- Inventario: ajustes v1.0.2 ---- */
+.inv__cabecera { margin-bottom: 14px; }
+.inv__pestanas { margin-top: 0; }
+.inv-barra select { padding-right: 30px; }
+.inv__historial { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+.inv__historial:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18); }
+.periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.periodo__total { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 9px 16px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.periodo__total--activo { background: var(--acento); border-color: var(--acento); color: #fff; }
+.periodo__grupo--inactivo { opacity: 0.6; }
+.periodo__mes { background: none; border: none; color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* ---- Tarjetas de alerta con salto a la zona de alertas ---- */
+:root { --kpi-rojo: #b91c1c; }
+:root[data-tema='oscuro'] { --kpi-rojo: #f87171; }
+button.kpi { font: inherit; text-align: left; width: 100%; }
+.kpi--alerta { --kpi-color: var(--kpi-rojo); }
+.kpi__detalle { color: var(--suave); font-size: 0.75rem; }
+.kpis--compactos { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); max-width: 640px; margin-bottom: 10px; }
+.kpis--compactos .kpi { padding: 10px 14px; }
+.kpis--compactos .kpi__valor { font-size: 1.5rem; }
+.alertas { margin-top: 16px; scroll-margin-top: 12px; }
+#alertas-inventario { scroll-margin-top: 12px; }
+.alertas:focus, #alertas-inventario:focus { outline: none; }
+.alertas__cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.alertas__cabecera h2 { margin: 0; }
+.alertas__arriba { background: none; border: none; color: var(--acento); cursor: pointer; font: inherit; font-size: 0.85rem; padding: 4px 8px; }
+.alertas__arriba:hover { text-decoration: underline; }
