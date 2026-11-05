@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { listarMios } from '../api/tickets';
 import BotonLimpiar from '../components/BotonLimpiar';
+import IconoCatalogo from '../components/IconosCatalogo';
 import GrupoOpciones from '../components/GrupoOpciones';
 import TarjetaTicket from '../components/TarjetaTicket';
 import { useFiltrosUrl, valido } from '../hooks/useFiltrosUrl';
@@ -69,7 +71,17 @@ export default function MisTickets() {
       {cargando ? (
         <p className="estado">Cargando tickets...</p>
       ) : tickets.length === 0 ? (
-        <p className="estado">Todavía no has creado tickets.</p>
+        // Primera vez (sin tickets): una guía clara hacia la creación, para que nadie se sienta perdido
+        <div className="vacio">
+          <span className="vacio__icono">
+            <IconoCatalogo nombre="portapapeles" tamano={32} />
+          </span>
+          <h2>Aún no tienes tickets</h2>
+          <p>Cuando necesites algo, crea tu primer ticket y aquí podrás seguir su avance.</p>
+          <Link to="/nuevo-ticket" className="btn-enlace">
+            Crea tu ticket
+          </Link>
+        </div>
       ) : visibles.length === 0 ? (
         <p className="estado">Ningún ticket coincide con la búsqueda.</p>
       ) : (

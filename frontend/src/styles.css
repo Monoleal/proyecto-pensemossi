@@ -856,3 +856,13 @@ button.kpi { font: inherit; text-align: left; width: 100%; }
 /* Los diálogos que se abren desde la barra lateral no heredan los colores claros de la barra */
 .barra .dialogo .btn-secundario { color: var(--texto); border-color: var(--borde); background: var(--tarjeta); }
 .barra .dialogo .btn-secundario:hover { border-color: var(--acento); color: var(--acento); background: var(--tarjeta); }
+
+/* ---- Estado vacío con llamada a la acción (p. ej. "Mis tickets" sin tickets) ---- */
+.vacio { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 48px 24px; margin-top: 16px; background: var(--tarjeta); border: 1px dashed var(--borde); border-radius: 16px; }
+.vacio__icono { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--icono-fondo); color: var(--acento); }
+.vacio h2 { margin: 8px 0 0; font-size: 1.2rem; }
+.vacio p { margin: 0 0 12px; color: var(--suave); max-width: 380px; }
+/* Enlace con aspecto de botón principal */
+.btn-enlace { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; background: var(--primario); color: #fff; font-weight: 600; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.btn-enlace:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+.btn-enlace:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
