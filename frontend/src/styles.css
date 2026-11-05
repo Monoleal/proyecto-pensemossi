@@ -892,3 +892,6 @@ button.kpi { font: inherit; text-align: left; width: 100%; }
 .insignia-nuevo--tarjeta { margin-left: 10px; vertical-align: middle; }
 .salto-nuevo { position: fixed; right: 24px; bottom: 24px; z-index: 20; display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; border: none; border-radius: 999px; background: var(--novedad); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
 .salto-nuevo:hover { filter: brightness(1.08); }
+
+/* Botón centrado bajo el aviso de lista vacía */
+.estado__accion { display: flex; justify-content: center; margin-top: 14px; }

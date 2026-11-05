@@ -101,10 +101,12 @@ export default function Panel() {
       return (
         <p className="estado">
           No hay tickets en este estado con esos filtros, pero hay {generales.length} en otros
-          estados.{' '}
-          <button className="enlace" onClick={() => cambiarParam('estado', 'todos', 'creado')}>
-            Ver todos los estados
-          </button>
+          estados.
+          <span className="estado__accion">
+            <button type="button" className="btn-limpiar" onClick={() => cambiarParam('estado', 'todos', 'creado')}>
+              Ver todos los estados
+            </button>
+          </span>
         </p>
       );
     }
