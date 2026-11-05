@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import BotonTema from './BotonTema';
-import Logo from './Logo';
 import { listarUsuariosDev } from '../api/tickets';
 import { useSesion } from '../context/SesionContext';
 import type { Perfil } from '../types/ticket';
 import { mensajeDe } from '../utils/formato';
 
-// Pantalla temporal de "login" para desarrollo. Se reemplaza por "Entrar con Microsoft".
-export default function SelectorUsuarioDev() {
+// TEMPORAL (etapa de pruebas): entrar eligiendo un usuario de prueba.
+// Para retirarlo cuando exista el login con Microsoft: borrar este archivo y su uso en
+// PantallaLogin.tsx. El backend solo expone /dev/usuarios con AUTH_MODE=dev.
+// Si el backend no ofrece la lista (producción), el bloque no se muestra.
+export default function UsuariosPrueba() {
   const { iniciarComo } = useSesion();
   const navigate = useNavigate();
   const [usuarios, setUsuarios] = useState<Perfil[]>([]);
@@ -17,7 +18,7 @@ export default function SelectorUsuarioDev() {
   useEffect(() => {
     listarUsuariosDev()
       .then(setUsuarios)
-      .catch((e) => setError(mensajeDe(e)));
+      .catch(() => setUsuarios([]));
   }, []);
 
   async function elegir(id: string) {
@@ -29,14 +30,11 @@ export default function SelectorUsuarioDev() {
     }
   }
 
+  if (usuarios.length === 0) return null;
+
   return (
-    <main className="login">
-      <div className="login__tema">
-        <BotonTema />
-      </div>
-      <Logo alt="Pensemos SI · soluciones de industria" className="login__logo" />
-      <h1>Tickets PSI</h1>
-      <p className="aviso">Modo de pruebas: elige con qué usuario entrar.</p>
+    <section className="login__pruebas" aria-label="Modo de pruebas">
+      <p className="login__pruebas-titulo">Modo de pruebas · solo desarrollo</p>
       {error && <p className="error">{error}</p>}
       <ul className="login__lista">
         {usuarios.map((u) => (
@@ -50,6 +48,6 @@ export default function SelectorUsuarioDev() {
           </li>
         ))}
       </ul>
-    </main>
+    </section>
   );
 }

@@ -51,7 +51,12 @@ export function CabeceraAlertas() {
   return (
     <div className="alertas__cabecera">
       <h2>Alertas</h2>
-      <button type="button" className="alertas__arriba" onClick={volverArriba}>↑ Volver arriba</button>
+      <button type="button" className="btn-volver alertas__arriba" onClick={volverArriba}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 19V5M6 11l6-6 6 6" />
+        </svg>
+        Volver arriba
+      </button>
     </div>
   );
 }
@@ -87,7 +92,6 @@ export function TableroHardware({ r, costoTotal, etiquetaCosto }: { r: ResumenHa
         <Kpi valor={String(r.vigentes)} etiqueta="Equipos vigentes" />
         <Kpi valor={cop(r.costoMensual)} etiqueta="Costo mensual (antes de IVA)" />
         <Kpi valor={cop(costoTotal)} etiqueta={etiquetaCosto} />
-        <Kpi valor={String(r.sinTarifa)} etiqueta="Vigentes sin tarifa" />
         <KpiAlerta valor={r.alertas.length} etiqueta="Alertas" destino="alertas-inventario" />
       </div>
       <div className="resumen__rejilla">

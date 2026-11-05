@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
-import SelectorUsuarioDev from './components/SelectorUsuarioDev';
+import PantallaLogin from './components/PantallaLogin';
 import { useSesion } from './context/SesionContext';
 import Banco from './pages/Banco';
 import DetalleTicket from './pages/DetalleTicket';
@@ -16,7 +16,7 @@ export default function App() {
   const { usuario, cargando } = useSesion();
 
   if (cargando) return <p className="estado">Cargando...</p>;
-  if (!usuario) return <SelectorUsuarioDev />;
+  if (!usuario) return <PantallaLogin />;
   const esAdmin = usuario.rol === 'administracion';
 
   return (

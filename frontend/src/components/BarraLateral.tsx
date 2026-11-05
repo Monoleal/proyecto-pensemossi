@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { menuParaRol } from '../config/navegacion';
 import { useSesion } from '../context/SesionContext';
 import BotonTema from './BotonTema';
+import DialogoConfirmacion from './DialogoConfirmacion';
 import IconoCatalogo from './IconosCatalogo';
 
 interface Props {
@@ -28,6 +29,7 @@ export default function BarraLateral({ contraida, abiertaMovil, alContraer, alCe
   const { usuario, salir } = useSesion();
   const navigate = useNavigate();
   const [plegados, setPlegados] = useState<string[]>(leerPlegados); // ids de módulos escondidos
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
   if (!usuario) return null;
 
   function alternarModulo(id: string) {
@@ -118,13 +120,10 @@ export default function BarraLateral({ contraida, abiertaMovil, alContraer, alCe
         <div className="barra__acciones">
           <BotonTema />
           <button
-            className="btn-secundario barra__boton"
-            title="Salir"
-            aria-label="Salir"
-            onClick={() => {
-              salir();
-              navigate('/', { replace: true });
-            }}
+            className="btn-secundario barra__boton barra__salir"
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+            onClick={() => setConfirmarSalida(true)}
           >
             <IconoCatalogo nombre="salir" tamano={18} />
           </button>
@@ -140,6 +139,18 @@ export default function BarraLateral({ contraida, abiertaMovil, alContraer, alCe
           </button>
         </div>
       </div>
+      <DialogoConfirmacion
+        abierto={confirmarSalida}
+        titulo="¿Cerrar sesión?"
+        mensaje="Saldrás de la plataforma y tendrás que ingresar de nuevo para continuar."
+        textoConfirmar="Sí, salir"
+        onConfirmar={() => {
+          setConfirmarSalida(false);
+          salir();
+          navigate('/', { replace: true });
+        }}
+        onCancelar={() => setConfirmarSalida(false)}
+      />
     </aside>
   );
 }
