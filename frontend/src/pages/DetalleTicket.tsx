@@ -21,7 +21,9 @@ export default function DetalleTicket() {
   const navigate = useNavigate();
   const { usuario } = useSesion();
   // Avisos que deja la pantalla anterior (p. ej. imágenes que no se pudieron subir)
-  const avisos = (useLocation().state as { avisos?: string[] } | null)?.avisos ?? [];
+  const estadoNav = useLocation().state as { avisos?: string[]; recienCreado?: boolean } | null;
+  const avisos = estadoNav?.avisos ?? [];
+  const recienCreado = estadoNav?.recienCreado === true;
 
   const [detalle, setDetalle] = useState<{
     ticket: Ticket;
@@ -55,7 +57,9 @@ export default function DetalleTicket() {
   if (!Number.isInteger(numero)) return <p className="error">Número de ticket no válido</p>;
   if (cargando) return <p className="estado">Cargando ticket...</p>;
 
-  const volver = <BotonVolver onClick={() => navigate(-1)}>Volver</BotonVolver>;
+  const volver = <BotonVolver onClick={() => (recienCreado ? navigate('/mis-tickets', { replace: true }) : navigate(-1))}>
+      Volver
+    </BotonVolver>;
 
   if (!detalle) {
     return (

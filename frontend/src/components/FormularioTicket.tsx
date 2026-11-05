@@ -74,7 +74,12 @@ export default function FormularioTicket({ formulario }: { formulario: Formulari
         }
       }
       notificar(`Ticket ${numeroTicket(ticket.id)} creado con éxito`);
-      navigate(`/tickets/${ticket.id}`, { state: fallos.length ? { avisos: fallos } : undefined });
+      // "recienCreado": el botón Volver del detalle lleva a Mis tickets (no al formulario).
+      // "replace": el formulario sale del historial, así "atrás" tampoco regresa a él.
+      navigate(`/tickets/${ticket.id}`, {
+        replace: true,
+        state: { recienCreado: true, ...(fallos.length ? { avisos: fallos } : {}) },
+      });
     } catch (err) {
       if (err instanceof ErrorApi && err.detalles.length > 0) {
         setErrores(Object.fromEntries(err.detalles.map((d) => [d.campo, d.mensaje])));
