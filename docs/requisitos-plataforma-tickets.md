@@ -1,6 +1,6 @@
-# Plataforma PSI (tickets + inventario) – Documento de requisitos (v0.3)
+# Plataforma PSI (tickets + inventario) – Documento de requisitos (v0.4)
 
-Fecha: 2026-11-05 · Estado: en desarrollo. Esta versión incorpora los módulos creados desde la v0.2 (tipos de ticket, Banco de conocimiento, Resumen, Inventario, menú por módulos) y la nueva pantalla de login.
+Fecha: 2026-11-11 · Estado: en desarrollo; primera ronda de pruebas (Fase 5) ejecutada. Esta versión incorpora la regla del **paso final obligatorio** al finalizar un ticket y las pruebas automáticas (v0.3 incorporó los módulos Tipos de ticket, Banco de conocimiento, Resumen, Inventario, menú por módulos y la pantalla de login).
 
 ## 0. Cómo se organiza el trabajo (para todos los chats)
 - Hay varios chats/tareas sobre el mismo repositorio. Este documento es la fuente común: **léelo antes de empezar y actualízalo al terminar** (sube la versión y añade a la sección 10).
@@ -16,6 +16,7 @@ Plataforma web interna para que el personal cree solicitudes, requerimientos e i
 - Backend: Node.js + Express + TypeScript, capas rutas → controladores → servicios, validación con zod.
 - Base de datos, autenticación e imágenes: Supabase (PostgreSQL con RLS, Auth, Storage).
 - Inicio de sesión previsto: cuenta corporativa Microsoft (Entra ID / Azure) vía Supabase Auth.
+- Pruebas automáticas: Vitest (`npm test` en `backend/` y en `frontend/`). Script de API: `node scripts/probar-api.mjs` (necesita el backend en modo `dev` y un Supabase de desarrollo).
 - Correo: por definir. Control de versiones: Git + GitHub (repositorio privado `Monoleal/proyecto-pensemossi`).
 
 ## 3. Usuarios y roles
@@ -37,6 +38,12 @@ Urgencia (baja/media/alta) la elige el solicitante y administración puede ajust
 ## 5. Ciclo de vida del ticket
 Creado → Asignado → En proceso → Finalizado (sin saltos). Cada cambio, asignación, paso, comentario, ajuste de urgencia e imagen queda en el historial. Solo quien aceptó el ticket lo avanza; dos administradores no pueden aceptar el mismo ticket a la vez. Al aceptar, se abre el detalle del ticket.
 
+**Paso final obligatorio (regla nueva; el número de RN se asigna al actualizar el SRS).** Ningún ticket puede quedar finalizado sin un paso que cuente cómo se resolvió. La regla se cumple de dos maneras:
+- Ya hay un paso registrado **después** de que el ticket pasó a «En proceso» (el último evento entre pasos y cambios de estado es un paso); o
+- El paso final llega **junto con el cierre** (campo `paso_final`, de 2 a 2000 caracteres): se registra como un paso y se finaliza en la misma operación.
+
+Si no se cumple ninguna, el servidor responde **422** («Antes de finalizar registra un paso final que cuente cómo se resolvió el ticket») y el ticket sigue en proceso. La regla se aplica tanto al botón de finalizar como a «Finalizar y guardar en el banco»; en la pantalla, si todavía no hay un paso registrado, el diálogo de finalizar pide el paso final y no deja confirmar sin él. Solo quien tiene asignado el ticket puede finalizarlo (403 para los demás) y los estados siguen sin saltos (409).
+
 ## 6. Funcionalidades
 Hechas:
 - Creación de tickets con catálogo visual por tipo y validación en navegador y servidor; "Mis tickets" con búsqueda y filtros; imágenes adjuntas (5 por ticket, 5 MB, bucket privado, se pueden pegar pantallazos).
@@ -45,6 +52,7 @@ Hechas:
 - **Banco de conocimiento** (admin): al finalizar un ticket se guarda una entrada con #etiquetas; retirar/reactivar/editar con confirmación (SQL `07`).
 - **Inventario** (admin) v1.0: Hardware, Software y Usuarios; licencias, equipos alquilados, alertas, historial automático por triggers, importación/exportación Excel (SQL `08_inventario`).
 - Layout: menú lateral plegable por módulos y roles (`frontend/src/config/navegacion.ts`), modo oscuro, cabecera responsive.
+- **Pruebas (Fase 5, 2026-11-11)**: 56 pruebas automáticas con Vitest (validaciones de formularios, banco e inventario; cálculos de costos, estados y alertas del inventario), script de API (42 casos aprobados, 0 fallos) y lista de casos de pantalla aprobada. Detalle y defectos en el documento «Fase 5 · Plan y casos de prueba» (v1.1).
 - **Pantalla de login (nueva, 2026-11-05)**: logo + "Bienvenido" + botón "Iniciar sesión con Microsoft" **desactivado con marca "Pronto"** + bloque "Modo de pruebas" con los usuarios de prueba. Ver sección 7.
 
 Pendientes:
@@ -74,8 +82,9 @@ Por parte de Azure: registrar la app (Client ID, Tenant ID, Client Secret), URI 
 | Categorías de tickets | Por refinar |
 
 ## 9. Hoja de ruta
-1. ✅ TypeScript, capas, Git/GitHub. 2. ✅ Modelo de datos con RLS. 3. ✅ Crear ticket y "Mis tickets". 4. ✅ Panel, estados e historial. 5. ✅ Imágenes, búsqueda, filtros, sugerencias. 6. ✅ Tres tipos de ticket, Banco de conocimiento, Resumen, menú por módulos, Inventario v1.0. 7. ⏳ Mejoras generales (en curso; login ya construido, falta conectarlo). 8. ⏳ Login con Microsoft. 9. ⏳ Notificación por correo. 10. ⏳ Despliegue. 11. ⏳ Documentación (diagrama de BD, manuales).
+1. ✅ TypeScript, capas, Git/GitHub. 2. ✅ Modelo de datos con RLS. 3. ✅ Crear ticket y "Mis tickets". 4. ✅ Panel, estados e historial. 5. ✅ Imágenes, búsqueda, filtros, sugerencias. 6. ✅ Tres tipos de ticket, Banco de conocimiento, Resumen, menú por módulos, Inventario v1.0. 7. ⏳ Mejoras generales (en curso; login ya construido, falta conectarlo). Pruebas de la Fase 5: primera ronda hecha el 2026-11-11 (pendientes: I-20, cambio directo en SQL de I-15, recorrido completo contra un Supabase nuevo y UAT). 8. ⏳ Login con Microsoft. 9. ⏳ Notificación por correo. 10. ⏳ Despliegue. 11. ⏳ Documentación (diagrama de BD, manuales).
 
 ## 10. Bitácora de cambios
+- v0.4 (2026-11-11): regla del paso final obligatorio al finalizar (sección 5; cierra DEF-02 de la Fase 5); pruebas automáticas con Vitest y script de API; resultados de la primera ronda de pruebas (Fase 5).
 - v0.3 (2026-11-05): documento movido también a `docs/` en el repo; añadidos módulos nuevos; pantalla de login reestructurada (`SelectorUsuarioDev` → `PantallaLogin` + `UsuariosPrueba`); título de pestaña "Pensemos SI".
 - v0.2 (2026-10-28): TypeScript, estructura en capas, avance base.
