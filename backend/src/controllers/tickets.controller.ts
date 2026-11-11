@@ -43,8 +43,8 @@ export const asignar = asyncHandler(async (req, res) => {
 
 export const cambiarEstado = asyncHandler(async (req, res) => {
   const { id } = idTicketSchema.parse(req.params);
-  const { estado } = cambiarEstadoSchema.parse(req.body);
-  res.json(await tickets.cambiarEstado(usuarioDe(req), id, estado));
+  const { estado, paso_final } = cambiarEstadoSchema.parse(req.body);
+  res.json(await tickets.cambiarEstado(usuarioDe(req), id, estado, paso_final));
 });
 
 export const cambiarUrgencia = asyncHandler(async (req, res) => {

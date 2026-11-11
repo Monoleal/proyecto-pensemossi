@@ -7,6 +7,7 @@ import {
   idTicketSchema,
 } from '../schemas/ticket.schema.js';
 import * as banco from '../services/banco.service.js';
+import * as tickets from '../services/tickets.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const listar = asyncHandler(async (req, res) => {
@@ -32,7 +33,9 @@ export const editar = asyncHandler(async (req, res) => {
 // POST /tickets/:id/banco → guardar (y opcionalmente finalizar)
 export const guardar = asyncHandler(async (req, res) => {
   const { id } = idTicketSchema.parse(req.params);
-  const { resumen, etiquetas, finalizar } = guardarBancoSchema.parse(req.body);
-  await banco.guardar(usuarioDe(req), id, resumen, etiquetas, finalizar);
+  const { resumen, etiquetas, finalizar, paso_final } = guardarBancoSchema.parse(req.body);
+  const usuario = usuarioDe(req);
+  if (finalizar) await tickets.asegurarPasoFinal(usuario, id, paso_final); // también aquí: no se cierra sin paso final
+  await banco.guardar(usuario, id, resumen, etiquetas, finalizar);
   res.status(201).json({ ok: true });
 });

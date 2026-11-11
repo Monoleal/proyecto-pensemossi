@@ -14,8 +14,13 @@ export const filtroListaSchema = z.object({
   estado: z.enum(['creado', 'asignado', 'en_proceso', 'finalizado']).optional(),
 });
 
+// Paso final: cómo se resolvió el ticket. Para finalizar debe existir al menos un paso registrado
+// desde que se empezó a trabajar; si no lo hay, se envía aquí y se registra junto con el cierre.
+const pasoFinalSchema = z.string().trim().min(2, 'Describe el paso final').max(2000).optional();
+
 export const cambiarEstadoSchema = z.object({
   estado: z.enum(['en_proceso', 'finalizado']),
+  paso_final: pasoFinalSchema,
 });
 
 export const cambiarUrgenciaSchema = z.object({
@@ -68,6 +73,7 @@ export const guardarBancoSchema = z.object({
   resumen: resumenSchema,
   etiquetas: etiquetasSchema,
   finalizar: z.boolean().default(false), // true: finaliza el ticket y lo guarda en una sola operación
+  paso_final: pasoFinalSchema, // ver cambiarEstadoSchema
 });
 
 export const editarBancoSchema = z

@@ -148,10 +148,40 @@ function exigirResponsable(ticket: Ticket, usuario: UsuarioActual): void {
   }
 }
 
+// Todo ticket cerrado debe quedar con un paso que cuente cómo se resolvió. Se cumple si ya hay un paso
+// registrado desde que se empezó a trabajar (después del cambio a "En proceso") o si llega uno junto con el cierre.
+export async function asegurarPasoFinal(
+  usuario: UsuarioActual,
+  id: number,
+  pasoFinal?: string
+): Promise<void> {
+  const ticket = await obtenerTicket(id);
+  if (ticket.estado !== 'en_proceso') return; // los demás estados ya los rechaza quien finaliza
+  exigirResponsable(ticket, usuario);
+
+  if (pasoFinal) {
+    await registrarEvento(id, usuario.id, 'paso', pasoFinal);
+    return;
+  }
+  const { data, error } = await db()
+    .from('ticket_eventos')
+    .select('tipo')
+    .eq('ticket_id', id)
+    .in('tipo', ['paso', 'cambio_estado'])
+    .order('creado_en', { ascending: false })
+    .limit(1)
+    .returns<{ tipo: TipoEvento }[]>();
+  if (error) throw new AppError(500, error.message);
+  if (data[0]?.tipo !== 'paso') {
+    throw new AppError(422, 'Antes de finalizar registra un paso final que cuente cómo se resolvió el ticket');
+  }
+}
+
 export async function cambiarEstado(
   usuario: UsuarioActual,
   id: number,
-  nuevo: EstadoTicket
+  nuevo: EstadoTicket,
+  pasoFinal?: string
 ): Promise<Ticket> {
   const ticket = await obtenerTicket(id);
   exigirResponsable(ticket, usuario);
@@ -159,6 +189,7 @@ export async function cambiarEstado(
   if (TRANSICIONES[ticket.estado] !== nuevo) {
     throw new AppError(409, `No se puede pasar de "${ticket.estado}" a "${nuevo}"`);
   }
+  if (nuevo === 'finalizado') await asegurarPasoFinal(usuario, id, pasoFinal);
 
   const { data, error } = await db()
     .from('tickets')
