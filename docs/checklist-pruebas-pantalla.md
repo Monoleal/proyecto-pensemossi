@@ -35,6 +35,18 @@ Anote en cada caso: **OK**, **FALLA** (con una frase de qué pasó) o **N/A**.
 | N-05 | Con el **teclado** (Tab/Enter/Espacio) recorra las tarjetas de alerta del Inventario y los botones principales. En Windows active «Reducir animaciones» (Configuración → Accesibilidad → Efectos visuales) y recargue | Todo se alcanza y activa con teclado, con foco visible; con menos movimiento no hay desplazamientos animados | |
 | N-06 | Cargue más de 1 000 filas de hardware ficticias (puede importar un Excel grande) y abra Hardware | Se traen todas (por páginas) y la pantalla carga en **menos de 3 segundos**. Anote el tiempo | |
 
+## Bloque 4 · Avisos (v1.0)
+
+| ID | Pasos | Esperado | Resultado |
+|---|---|---|---|
+| A-07 | Con ADM1, en **Avisos** publique uno de gravedad *Falla* (servicio «Correo (Outlook)»). Mientras escribe, mire «Así lo verán los usuarios». Cierre sesión | La vista previa cambia al escribir. En el login el contenido se desplaza a la **izquierda** y aparece a la derecha el panel «Avisos» con la tarjeta (icono, texto «Falla» y color rojo) |
+| A-08 | Resuelva todos los avisos activos y vuelva al login | **No aparece nada** del panel y el login queda centrado como antes (sin avisos no se ve ni el contenedor) | |
+| A-09 | Con un aviso activo, entre como solicitante. Revise Mis tickets, Crear ticket y el detalle de un ticket | Banner con el aviso arriba de cada página (en **Crear ticket** aparece con el título «Avisos activos» y la nota). Con «×» se oculta y **no vuelve al recargar**. Si ADM edita el aviso, **vuelve a aparecer** | |
+| A-10 | Con el login abierto en una pestaña, publique un aviso desde otra sesión | En menos de **1 minuto** aparece en el login sin recargar. Al resolverlo, desaparece igual | |
+| A-11 | Revise el login con avisos en **celular** (F12), **modo oscuro** y con 4 o más avisos | En celular los avisos quedan **arriba** del logo. En oscuro se leen bien (incluida «Advertencia»). Nada se corta ni se superpone | |
+| A-12 | Como solicitante, escriba en la barra de direcciones `/avisos` | Lo redirige a Mis tickets (y el menú no muestra «Avisos») | |
+| A-13 | Publique un aviso con `<b>hola</b>` en el mensaje | Se ve como **texto literal**, no como HTML | |
+
 ## Pendientes de seguridad (de la tanda anterior)
 
 | ID | Esperado | Resultado |

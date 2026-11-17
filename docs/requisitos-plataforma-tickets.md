@@ -1,6 +1,6 @@
-# Plataforma PSI (tickets + inventario) – Documento de requisitos (v0.4)
+# Plataforma PSI (tickets + inventario) – Documento de requisitos (v0.5)
 
-Fecha: 2026-11-11 · Estado: en desarrollo; primera ronda de pruebas (Fase 5) ejecutada. Esta versión incorpora la regla del **paso final obligatorio** al finalizar un ticket y las pruebas automáticas (v0.3 incorporó los módulos Tipos de ticket, Banco de conocimiento, Resumen, Inventario, menú por módulos y la pantalla de login).
+Fecha: 2026-11-17 · Estado: en desarrollo; primera ronda de pruebas (Fase 5) ejecutada. Esta versión (v0.5) incorpora el módulo de **Avisos** dentro de la v1.0, antes del UAT (v0.4 incorporó la regla del **paso final obligatorio** al finalizar un ticket y las pruebas automáticas; v0.3 incorporó los módulos Tipos de ticket, Banco de conocimiento, Resumen, Inventario, menú por módulos y la pantalla de login).
 
 ## 0. Cómo se organiza el trabajo (para todos los chats)
 - Hay varios chats/tareas sobre el mismo repositorio. Este documento es la fuente común: **léelo antes de empezar y actualízalo al terminar** (sube la versión y añade a la sección 10).
@@ -53,10 +53,18 @@ Hechas:
 - **Inventario** (admin) v1.0: Hardware, Software y Usuarios; licencias, equipos alquilados, alertas, historial automático por triggers, importación/exportación Excel (SQL `08_inventario`).
 - Layout: menú lateral plegable por módulos y roles (`frontend/src/config/navegacion.ts`), modo oscuro, cabecera responsive.
 - **Pruebas (Fase 5, 2026-11-11)**: 56 pruebas automáticas con Vitest (validaciones de formularios, banco e inventario; cálculos de costos, estados y alertas del inventario), script de API (42 casos aprobados, 0 fallos) y lista de casos de pantalla aprobada. Detalle y defectos en el documento «Fase 5 · Plan y casos de prueba» (v1.1).
+- **Avisos** (v1.0, 2026-11-17): comunicados que **solo administración** crea, edita y resuelve (menú Tickets → Administración → *Avisos*, ruta `/avisos`), para informar fallas generales (Outlook, Teams, VPN…) **antes** de que alguien cree un ticket. Reglas:
+  - Un aviso tiene título (3–120), mensaje (3–1000, **texto plano**), gravedad (*información / advertencia / falla*), servicio afectado opcional y retiro automático opcional (fecha futura).
+  - Está **activo** hasta que administración lo **resuelve** (queda en el historial con quién y cuándo) o llega su fecha de retiro. No se borra. Un aviso resuelto no se puede editar.
+  - **Visible solo cuando hay avisos activos**; sin avisos no se dibuja nada. Se ve en: (1) la **pantalla de login**, que pasa a dos columnas (login a la izquierda, panel «Avisos» a la derecha; en celular los avisos van arriba); (2) un **banner dentro de la app**, que el usuario puede ocultar (se recuerda en su navegador y reaparece si el aviso se edita); (3) la página **Crear ticket**, con la nota «es posible que no necesites crear un ticket».
+  - La pantalla consulta cada 60 s y al volver a la pestaña. Si la consulta falla, no muestra error ni estorba el login.
+  - **Seguridad:** `GET /api/avisos/activos` es el **único endpoint sin sesión** (la pantalla de login lo necesita) y publica solo los campos mínimos, sin nombres de personas. Crear, editar, resolver y ver el historial exigen rol administración. La tabla `avisos` no tiene lectura pública con la llave del navegador. El formulario advierte que el texto lo ve cualquier persona.
+  - Código: SQL `database/10_avisos.sql` (incluido en `schema.sql`, que ahora crea **14 tablas**), backend `avisos.*` (rutas, controlador, servicio, esquema zod), frontend `PanelAvisos`, `TarjetaAviso`, `useAvisosActivos`, página `Avisos`. Pruebas: `backend/tests/avisos.test.ts` (9), casos A-01 a A-06 en `scripts/probar-api.mjs` y A-07 a A-13 en `docs/checklist-pruebas-pantalla.md`.
+  - Para una versión posterior: línea de tiempo por aviso («Investigando → Resuelto»), ligar un aviso a un tipo de ticket, y envío por correo o Teams.
 - **Pantalla de login (nueva, 2026-11-05)**: logo + "Bienvenido" + botón "Iniciar sesión con Microsoft" **desactivado con marca "Pronto"** + bloque "Modo de pruebas" con los usuarios de prueba. Ver sección 7.
 
 Pendientes:
-- Conectar el login con Microsoft. Notificación por correo al finalizar. Protocolos y reglas (aparece en el menú como "Pronto").
+- Conectar el login con Microsoft (el botón sigue desactivado con «Pronto»). Antes de publicar: el límite de peticiones planeado para producción debe cubrir también `/api/avisos/activos`, que es público. Notificación por correo al finalizar. Protocolos y reglas (aparece en el menú como "Pronto").
 
 ## 7. Autenticación: estado actual y plan
 Hoy (modo pruebas, `AUTH_MODE=dev`): el frontend guarda el id del usuario elegido y lo envía como cabecera `x-usuario-id` (`api/cliente.ts`); el backend lo resuelve en `middleware/autenticacion.ts`. El servidor se niega a arrancar en producción con este modo.
@@ -85,6 +93,7 @@ Por parte de Azure: registrar la app (Client ID, Tenant ID, Client Secret), URI 
 1. ✅ TypeScript, capas, Git/GitHub. 2. ✅ Modelo de datos con RLS. 3. ✅ Crear ticket y "Mis tickets". 4. ✅ Panel, estados e historial. 5. ✅ Imágenes, búsqueda, filtros, sugerencias. 6. ✅ Tres tipos de ticket, Banco de conocimiento, Resumen, menú por módulos, Inventario v1.0. 7. ⏳ Mejoras generales (en curso; login ya construido, falta conectarlo). Pruebas de la Fase 5: primera ronda hecha el 2026-11-11 (pendientes: I-20, cambio directo en SQL de I-15, recorrido completo contra un Supabase nuevo y UAT). 8. ⏳ Login con Microsoft. 9. ⏳ Notificación por correo. 10. ⏳ Despliegue. 11. ⏳ Documentación (diagrama de BD, manuales).
 
 ## 10. Bitácora de cambios
+- v0.5 (2026-11-17): módulo **Avisos** dentro de la v1.0 (sección 6). `schema.sql` pasa de 13 a **14 tablas** (el plan de despliegue y la lista de verificación de la fase 1 deben decir 14). Pantalla de login a dos columnas cuando hay avisos; banner en la app y en Crear ticket. Impacto en documentos: Fase 1 (SRS) y Fase 5 (casos de prueba) deben añadir los requisitos y casos de Avisos.
 - v0.4 (2026-11-11): regla del paso final obligatorio al finalizar (sección 5; cierra DEF-02 de la Fase 5); pruebas automáticas con Vitest y script de API; resultados de la primera ronda de pruebas (Fase 5).
 - v0.3 (2026-11-05): documento movido también a `docs/` en el repo; añadidos módulos nuevos; pantalla de login reestructurada (`SelectorUsuarioDev` → `PantallaLogin` + `UsuariosPrueba`); título de pestaña "Pensemos SI".
 - v0.2 (2026-10-28): TypeScript, estructura en capas, avance base.

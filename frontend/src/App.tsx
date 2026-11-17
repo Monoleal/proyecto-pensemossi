@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import PantallaLogin from './components/PantallaLogin';
 import { NovedadesProvider } from './context/NovedadesContext';
 import { useSesion } from './context/SesionContext';
+import Avisos from './pages/Avisos';
 import Banco from './pages/Banco';
 import DetalleTicket from './pages/DetalleTicket';
 import InventarioHardware from './pages/InventarioHardware';
@@ -36,6 +37,10 @@ export default function App() {
         <Route
           path="/resumen"
           element={esAdmin ? <Resumen /> : <Navigate to="/mis-tickets" replace />}
+        />
+        <Route
+          path="/avisos"
+          element={esAdmin ? <Avisos /> : <Navigate to="/mis-tickets" replace />}
         />
         <Route
           path="/banco"

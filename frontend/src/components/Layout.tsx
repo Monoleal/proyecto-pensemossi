@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import BarraLateral from './BarraLateral';
 import IconoCatalogo from './IconosCatalogo';
 import Logo from './Logo';
+import { AvisosActivos } from './PanelAvisos';
 import { useSesion } from '../context/SesionContext';
 
 const CLAVE = 'psi-menu-contraido';
@@ -69,6 +70,8 @@ export default function Layout() {
           <Logo alt="Pensemos SI" className="barra-movil__logo" />
         </header>
         <main className={`contenido${ancho ? ' contenido--ancho' : ''}`}>
+          {/* Avisos de administración; en "Nuevo ticket" se muestran dentro de la página */}
+          {ubicacion.pathname !== '/nuevo-ticket' && <AvisosActivos descartable />}
           <Outlet />
         </main>
       </div>

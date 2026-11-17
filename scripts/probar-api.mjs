@@ -502,6 +502,65 @@ async function main() {
   await caso('I-07..I-13, I-16, I-19, I-21', 'Cálculos, alertas, contador, Excel y filtros', async () =>
     manual('I-07 a I-13: automáticos en frontend/tests (npm test). I-16, I-19, I-21: de pantalla, a mano'));
 
+  // =====================================================================
+  //  AVISOS (A): comunicados de administración, visibles sin sesión
+  // =====================================================================
+  console.log('\n— Avisos —');
+  let avisoQA = null;
+  await caso('A-01', 'Sin sesión: se pueden VER los avisos activos, pero no crear ni listar el historial', async () => {
+    const r = await http('GET', '/avisos/activos');
+    afirmar(r.status === 200 && Array.isArray(r.datos), `GET /avisos/activos sin sesión responde ${r.status}`);
+    esperar(await http('POST', '/avisos', undefined, { titulo: 'QA sin sesión', mensaje: 'no debe crearse' }), 401, 'crear sin sesión');
+    esperar(await http('GET', '/avisos'), 401, 'historial sin sesión');
+  });
+  await caso('A-02', 'Solicitante no puede crear, editar, resolver ni ver el historial → 403', async () => {
+    esperar(await http('POST', '/avisos', SOL_A, { titulo: `QA-${SUFIJO}`, mensaje: 'no debe crearse' }), 403, 'crear');
+    esperar(await http('GET', '/avisos', SOL_A), 403, 'historial');
+    esperar(await http('PATCH', '/avisos/1', SOL_A, { titulo: 'x' }), 403, 'editar');
+    esperar(await http('POST', '/avisos/1/resolver', SOL_A), 403, 'resolver');
+  });
+  await caso('A-03', 'Administración crea un aviso; se ve sin sesión y sin datos de personas', async () => {
+    avisoQA = esperar(await http('POST', '/avisos', ADM_1, { titulo: `QA-${SUFIJO} Falla general`, mensaje: 'Prueba de QA', severidad: 'falla', servicio: 'Correo (Outlook)' }), 201, 'crear');
+    afirmar(avisoQA.estado === 'activo' && avisoQA.severidad === 'falla', `estado=${avisoQA.estado}, severidad=${avisoQA.severidad}`);
+    const publicos = esperar(await http('GET', '/avisos/activos'), 200, 'activos sin sesión');
+    const visto = publicos.find((a) => a.id === avisoQA.id);
+    afirmar(visto, 'el aviso nuevo no aparece en los activos públicos');
+    afirmar(!('creador' in visto) && !('creado_por' in visto) && !('resolutor' in visto), 'el endpoint público expone datos de personas');
+  });
+  await caso('A-04', 'Validaciones → 400 (título corto, gravedad inválida, retiro en el pasado, sin cambios)', async () => {
+    esperar(await http('POST', '/avisos', ADM_1, { titulo: 'ab', mensaje: 'mensaje válido' }), 400, 'título corto');
+    esperar(await http('POST', '/avisos', ADM_1, { titulo: 'Título válido', mensaje: 'x'.repeat(1001) }), 400, 'mensaje largo');
+    esperar(await http('POST', '/avisos', ADM_1, { titulo: 'Título válido', mensaje: 'Mensaje', severidad: 'critica' }), 400, 'gravedad inválida');
+    esperar(await http('POST', '/avisos', ADM_1, { titulo: 'Título válido', mensaje: 'Mensaje', vence_en: '2020-01-01T00:00:00Z' }), 400, 'retiro pasado');
+    esperar(await http('PATCH', `/avisos/${avisoQA.id}`, ADM_1, {}), 400, 'sin cambios');
+    esperar(await http('POST', '/avisos/abc/resolver', ADM_1), 400, 'id inválido');
+    esperar(await http('POST', '/avisos/999999999/resolver', ADM_1), 404, 'aviso inexistente');
+  });
+  await caso('A-05', 'Editar, resolver (desaparece de los activos) y no se puede reeditar ni resolver dos veces', async () => {
+    const editado = esperar(await http('PATCH', `/avisos/${avisoQA.id}`, ADM_2, { mensaje: 'Mensaje editado', severidad: 'advertencia' }), 200, 'editar');
+    afirmar(editado.mensaje === 'Mensaje editado' && editado.severidad === 'advertencia', 'la edición no se reflejó');
+    afirmar(new Date(editado.actualizado_en) >= new Date(avisoQA.actualizado_en), 'actualizado_en no avanzó');
+    const resuelto = esperar(await http('POST', `/avisos/${avisoQA.id}/resolver`, ADM_2), 200, 'resolver');
+    afirmar(resuelto.estado === 'resuelto' && resuelto.resolutor, `estado=${resuelto.estado}`);
+    const publicos = esperar(await http('GET', '/avisos/activos'), 200);
+    afirmar(!publicos.some((a) => a.id === avisoQA.id), 'el aviso resuelto sigue en los activos');
+    esperar(await http('POST', `/avisos/${avisoQA.id}/resolver`, ADM_1), 409, 'resolver dos veces');
+    esperar(await http('PATCH', `/avisos/${avisoQA.id}`, ADM_1, { titulo: 'No debe editarse' }), 409, 'editar resuelto');
+    const historial = esperar(await http('GET', '/avisos', ADM_1), 200, 'historial');
+    afirmar(historial.find((a) => a.id === avisoQA.id)?.estado === 'resuelto', 'el historial no lo muestra como resuelto');
+  });
+  await caso('A-06', 'Un aviso con retiro automático deja de ser público al vencer', async () => {
+    const venceEn = new Date(Date.now() + 3000).toISOString();
+    const a = esperar(await http('POST', '/avisos', ADM_1, { titulo: `QA-${SUFIJO} vence pronto`, mensaje: 'Se retira solo', vence_en: venceEn }), 201, 'crear');
+    afirmar((await http('GET', '/avisos/activos')).datos.some((x) => x.id === a.id), 'no apareció mientras estaba vigente');
+    await new Promise((r) => setTimeout(r, 3500));
+    afirmar(!(await http('GET', '/avisos/activos')).datos.some((x) => x.id === a.id), 'siguió público después de vencer');
+    const h = esperar(await http('GET', '/avisos', ADM_1), 200).find((x) => x.id === a.id);
+    afirmar(h?.estado === 'vencido', `en el historial figura como ${h?.estado}`);
+  });
+  await caso('A-07..A-13', 'Pantalla: login a dos columnas, banner dentro de la app, Nuevo ticket y modo oscuro/celular', async () =>
+    manual('De pantalla: ver checklist-pruebas-pantalla.md (bloque Avisos)'));
+
   // ---------- limpieza: se retiran los registros de inventario que creó el script ----------
   for (const [recurso, id] of creados.reverse()) await http('PATCH', `/inventario/${recurso}/${id}`, ADM_1, { activo: false });
 

@@ -39,6 +39,7 @@ export const MODULOS: ModuloMenu[] = [
         opciones: [
           { etiqueta: 'Panel', ruta: '/panel', icono: 'panel', roles: ADMIN, novedades: 'asignados' },
           { etiqueta: 'Resumen', ruta: '/resumen', icono: 'resumen', roles: ADMIN },
+          { etiqueta: 'Avisos', nombreCompleto: 'Avisos a los usuarios', ruta: '/avisos', icono: 'campana', roles: ADMIN },
           { etiqueta: 'Banco', nombreCompleto: 'Banco de conocimiento', ruta: '/banco', icono: 'libro', roles: ADMIN },
         ],
       },

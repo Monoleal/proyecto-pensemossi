@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { listarFormularios } from '../api/tickets';
 import BotonVolver from '../components/BotonVolver';
 import FormularioTicket from '../components/FormularioTicket';
+import { AvisosActivos } from '../components/PanelAvisos';
 import IconoCatalogo from '../components/IconosCatalogo';
 import { CATALOGO } from '../config/catalogo';
 import type { FormularioDef } from '../types/formulario';
@@ -34,6 +35,8 @@ export default function NuevoTicket() {
   return (
     <section>
       <h1>Nuevo ticket</h1>
+      {/* Antes de crear: si hay una falla general, el usuario puede ver que ya está reportada */}
+      <AvisosActivos titulo="Avisos activos" nota="Si tu problema coincide con alguno de estos avisos, es posible que no necesites crear un ticket." />
       {error && <p className="error">{error}</p>}
       {cargando ? (
         <p className="estado">Cargando formularios...</p>

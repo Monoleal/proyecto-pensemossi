@@ -895,3 +895,49 @@ button.kpi { font: inherit; text-align: left; width: 100%; }
 
 /* Botón centrado bajo el aviso de lista vacía */
 .estado__accion { display: flex; justify-content: center; margin-top: 14px; }
+
+
+/* ---- Avisos de administración (v1.0) ---- */
+.avisos { display: grid; gap: 12px; margin-bottom: 20px; text-align: left; }
+.avisos__titulo { margin: 0; font-size: 1.05rem; color: var(--acento); }
+.avisos__nota { margin: 0; color: var(--suave); font-size: 0.9rem; }
+.aviso-tarjeta {
+  --color-aviso: var(--acento);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start;
+  padding: 14px 16px; background: var(--tarjeta); border: 1px solid var(--borde);
+  border-left: 5px solid var(--color-aviso); border-radius: 12px;
+}
+.aviso-tarjeta--advertencia { --color-aviso: var(--urgencia-media); }
+.aviso-tarjeta--falla { --color-aviso: var(--peligro); }
+.aviso-tarjeta__icono { color: var(--color-aviso); display: flex; padding-top: 1px; }
+.aviso-tarjeta__etiqueta { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-aviso); }
+.aviso-tarjeta h3 { margin: 2px 0 6px; font-size: 1rem; color: var(--texto); }
+.aviso-tarjeta p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
+.aviso-tarjeta small { color: var(--suave); }
+.aviso-tarjeta__cerrar { padding: 2px 9px; line-height: 1.2; font-size: 1.1rem; }
+
+/* Login con avisos: pantalla a la izquierda y panel a la derecha; en celular, avisos arriba */
+.login--con-avisos { max-width: 1020px; display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+.login--con-avisos .login__tema { grid-column: 1 / -1; }
+.login__avisos { padding-top: 36px; }
+@media (max-width: 860px) {
+  .login--con-avisos { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+  .login--con-avisos .login__tema { order: -2; }
+  .login__avisos { order: -1; padding-top: 0; margin-bottom: 24px; }
+}
+
+/* Página de administración de avisos */
+.aviso-form { display: grid; gap: 12px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.aviso-form h2 { margin: 0; font-size: 1.05rem; }
+.aviso-form__fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.aviso-form__botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.aviso-form textarea { min-height: 110px; resize: vertical; }
+.aviso-form__contador { justify-self: end; color: var(--suave); font-size: 0.8rem; }
+.aviso-vista { display: grid; gap: 6px; margin-bottom: 28px; }
+.aviso-vista__etiqueta { color: var(--suave); font-size: 0.85rem; }
+.aviso-lista { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 12px; }
+.aviso-admin__acciones { display: flex; gap: 8px; margin-top: 10px; }
+.aviso-historial summary { cursor: pointer; font-weight: 600; margin-bottom: 12px; }
+.aviso-historial__estado { font-size: 0.8rem; color: var(--suave); }
+@media (max-width: 640px) { .aviso-form__fila { grid-template-columns: 1fr; } }
+:root[data-tema='oscuro'] .aviso-tarjeta--advertencia { --color-aviso: #f59e0b; }

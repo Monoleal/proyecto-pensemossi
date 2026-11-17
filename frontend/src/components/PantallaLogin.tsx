@@ -1,17 +1,25 @@
 import BotonTema from './BotonTema';
 import Logo from './Logo';
+import PanelAvisos from './PanelAvisos';
 import UsuariosPrueba from './UsuariosPrueba';
+import { useAvisosActivos } from '../hooks/useAvisosActivos';
 
 // Pantalla de inicio de sesión. El botón de Microsoft queda desactivado hasta conectar Azure:
 // cuando llegue ese momento solo hay que pasarle un onClick (y quitar "disabled" y la marca "Pronto").
 // Los usuarios de prueba viven en <UsuariosPrueba />; para retirarlos basta borrar ese
 // archivo y la línea que lo usa aquí abajo.
 export default function PantallaLogin() {
+  // Los avisos se piden sin sesión. Con avisos activos el login pasa a la izquierda y el panel a la derecha;
+  // sin avisos todo queda centrado, como antes.
+  const avisos = useAvisosActivos();
+  const conAvisos = avisos.length > 0;
+
   return (
-    <main className="login">
+    <main className={conAvisos ? 'login login--con-avisos' : 'login'}>
       <div className="login__tema">
         <BotonTema />
       </div>
+      <div className="login__principal">
       <Logo alt="Pensemos SI · soluciones de industria" className="login__logo" />
       <h1>Bienvenido</h1>
 
@@ -29,6 +37,17 @@ export default function PantallaLogin() {
       </div>
 
       <UsuariosPrueba />
+      </div>
+
+      {conAvisos && (
+        <div className="login__avisos">
+          <PanelAvisos
+            avisos={avisos}
+            titulo="Avisos"
+            nota="Si tu problema coincide con alguno de estos avisos, es posible que no necesites crear un ticket."
+          />
+        </div>
+      )}
     </main>
   );
 }

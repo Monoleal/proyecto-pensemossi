@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { env } from '../config/env.js';
 import { autenticar, usuarioDe } from '../middleware/autenticacion.js';
+import avisosRouter from './avisos.js';
 import bancoRouter from './banco.js';
 import devRouter from './dev.js';
 import formulariosRouter from './formularios.js';
@@ -14,6 +15,7 @@ router.use('/health', healthRouter);
 router.use('/tickets', ticketsRouter);
 router.use('/formularios', formulariosRouter);
 router.use('/banco', bancoRouter);
+router.use('/avisos', avisosRouter);
 router.use('/inventario', inventarioRouter);
 
 // Quién soy (útil para que el frontend sepa nombre y rol)
